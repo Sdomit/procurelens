@@ -1,0 +1,20 @@
+version: 2
+sources:
+  - name: bronze
+    description: Validated bronze Parquet partitions with load lineage.
+    tables:
+      - name: decp
+        description: French award source rows, including suppliers and modifications.
+        meta:
+          external_location: >-
+            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/decp/*/decp.parquet', hive_partitioning = true)
+      - name: ted_notices
+        description: TED notices with links removed and highest notice version retained per load.
+        meta:
+          external_location: >-
+            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/notices_raw.parquet', hive_partitioning = true)
+      - name: ted_winners
+        description: TED winner positions with conservative value pairing.
+        meta:
+          external_location: >-
+            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/winners.parquet', hive_partitioning = true)

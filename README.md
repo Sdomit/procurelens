@@ -29,13 +29,21 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e .[dev]
 python -m procurelens.ingestion.decp --source tests/fixtures/decp_fixture.parquet --out data --load-date 2026-11-19
+python -m procurelens.ingestion.ted --from 2025-01-01 --to 2025-01-31 --out data --load-date 2026-11-19 --fixture tests/fixtures/ted_search_page.json
+cd dbt; dbt build --profiles-dir .
+cd ..
 python -m pytest -q
 python -m ruff check .
 python -m mypy src
 ```
 
-The committed fixture masks supplier and buyer names because sole traders can be natural persons.
-Regenerate it from a local sample with:
+Omit --fixture from the TED command to query the API in calendar-month windows. To use another
+bronze directory or database, set PROCURELENS_DATA and PROCURELENS_DB to absolute paths
+before running dbt. Skip the dbt integration test with python -m pytest -q -m "not dbt".
+
+The committed DECP fixture masks supplier and buyer names because sole traders can be natural persons.
+The TED fixture contains synthetic companies and identifiers.
+Regenerate the DECP fixture from a local sample with:
 
 ```powershell
 python -m procurelens.privacy make-fixture --source data/sample/decp_sample.parquet --out tests/fixtures/decp_fixture.parquet --rows 500

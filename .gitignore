@@ -4,6 +4,7 @@ __pycache__/
 .env
 *.duckdb
 *.duckdb.wal
+data/*.duckdb
 # ponytail: samples hold supplier names (some are natural persons); commit only after masking exists
 data/sample/*.parquet
 data/sample/*.json

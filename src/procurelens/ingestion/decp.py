@@ -9,21 +9,13 @@ from pathlib import Path
 
 import duckdb
 
-from procurelens.quality.contracts import identifier, literal, load_contract, run_contract
+from procurelens.ingestion.common import count as _count
+from procurelens.ingestion.common import row_hash
+from procurelens.ingestion.common import write_parquet as _write_parquet
+from procurelens.quality.contracts import literal, load_contract, run_contract
 
 CONTRACT_PATH = Path(__file__).resolve().parents[3] / "contracts" / "decp.yml"
 DEFAULT_CPV = ("48", "72", "79", "92")
-
-
-def _count(connection: duckdb.DuckDBPyConnection, query: str) -> int:
-    row = connection.execute(query).fetchone()
-    assert row is not None
-    return int(row[0])
-
-
-def _write_parquet(connection: duckdb.DuckDBPyConnection, query: str, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    connection.execute(f"COPY ({query}) TO {literal(str(path))} (FORMAT PARQUET)")
 
 
 def ingest(
@@ -61,19 +53,13 @@ def ingest(
             reserved = {"_load_id", "_loaded_at", "_source", "_row_hash"}
             if reserved.intersection(source_columns):
                 raise ValueError("Source contains reserved load metadata columns")
-            # Length prefixes distinguish NULL, empty strings and embedded delimiters.
-            hash_values = ", ".join(
-                f"COALESCE(length(CAST({identifier(column)} AS VARCHAR))::VARCHAR || ':' || "
-                f"CAST({identifier(column)} AS VARCHAR), '-1:')"
-                for column in sorted(source_columns)
-            )
             divisions = ", ".join(literal(value) for value in cpv)
             load_id = day + "_" + hashlib.sha256(source.encode("utf-8")).hexdigest()
             connection.execute(
                 f"""CREATE TABLE landing AS
                     SELECT *, ?::VARCHAR AS _load_id, ?::TIMESTAMPTZ AS _loaded_at,
                            ?::VARCHAR AS _source,
-                           md5(concat({hash_values})) AS _row_hash
+                           {row_hash(source_columns)} AS _row_hash
                     FROM source_rows
                     WHERE (dateNotification >= ? OR dateNotification IS NULL)
                       AND left(codeCPV, 2) IN ({divisions})""",

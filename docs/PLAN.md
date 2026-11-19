@@ -293,7 +293,26 @@ First real load from data.gouv.fr (95 s): 3,397,932 source rows, 120,575 in scop
 95 unknown `titulaire_typeIdentifiant`. 13 tests (schema drift, type drift, null key, bad SIRET,
 idempotency, duplicate load, privacy, scope).
 
-**Phase 1b, next**: TED discovery (search API) + eForms XML award parser, then dbt staging on DuckDB.
+**Phase 1b (2026-11-19), done**: TED ingestion (Search API v3, monthly windows, iteration pagination,
+retry) + winner/value pairing + TED contract + dbt staging on DuckDB. 30 tests.
+
+- **Design change**: ted.europa.eu notice pages and XML sit behind an AWS WAF bot challenge
+  (HTTP 202, `x-amzn-waf-action: challenge`). Not bypassed. eForms XML parsing dropped; TED comes from the
+  Search API only, and per-supplier values are kept only when pairing is unambiguous.
+- Real load 2024-01-01..2026-11-18 (8 min 20 s): 17,935 award notices (FRA 14,121, BEL 3,724; ~90 have a
+  non-BE/FR first buyer: joint procurement, staging takes the first buyer).
+- Pairing at notice level: single 10,599 (59.1 %), aligned 494 (2.8 %), ambiguous 5,123 (28.6 %,
+  median 16 winners, max 1,185: large frameworks), no_winner 1,719 (9.6 %). **61.9 % of notices have usable
+  supplier-level values.** Becomes a coverage metric, not a hidden gap.
+- 12,504 of 51,924 winner rows carry a SIREN; 4,760 distinct SIRENs also appear as DECP suppliers:
+  the cross-source join works.
+- dbt build on real data: PASS 14, WARN 2 (2 unexpected `supplier_id_type` values, 86 negative amounts in DECP).
+- Fixed: staging views embedded the relative bronze path, so the DuckDB file was unreadable outside `dbt/`.
+  Staging is now materialized as tables.
+- **Cross-engine debt for Phase 4**: staging uses DuckDB-only SQL (`strip_accents`, `regexp_full_match`,
+  `* exclude`); wrap in `adapter.dispatch` macros before running on Databricks.
+
+**Phase 2, next**: intermediate models (unified awards, supplier mentions), star schema, SCD2 snapshot, KPI marts, DQ scorecard.
 
 ## 14. Next actions
 

@@ -1,0 +1,148 @@
+version: 2
+models:
+  - name: stg_decp__award_lines
+    description: One row per latest-load DECP bronze row; natural-key duplicates are retained.
+    columns:
+      - name: award_line_id
+        description: Content hash of the entire bronze source row; staging row key.
+        data_tests: [unique, not_null]
+      - name: contract_uid
+        description: Upstream DECP unique contract identifier.
+        data_tests: [not_null]
+      - name: contract_id
+        description: Contract identifier assigned by the buyer.
+      - name: buyer_id
+        description: Buyer identifier as reported upstream.
+      - name: buyer_name
+        description: Buyer name as reported upstream; may contain personal data.
+      - name: supplier_id
+        description: Supplier identifier as reported; placeholders and malformed values are retained.
+      - name: supplier_id_type
+        description: Trimmed uppercase identifier type; HORS UE becomes HORS-UE and the X placeholder becomes null.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [SIRET, TVA, HORS-UE, UE, IREP]
+              config: {severity: warn}
+      - name: supplier_name
+        description: Supplier name as reported upstream; may contain personal data.
+      - name: supplier_category
+        description: Upstream SIRENE company size class, typically PME, ETI or GE.
+      - name: supplier_naf_code
+        description: Upstream SIRENE principal activity code, in the French NAF classification.
+      - name: cpv_code
+        description: Full reported CPV code, optionally including its check digit.
+      - name: cpv_division
+        description: First two digits of the reported CPV code.
+      - name: procedure
+        description: Reported procurement procedure.
+      - name: nature_normalized
+        description: Contract nature in uppercase with accents stripped.
+      - name: is_framework
+        description: True when a framework identifier exists or normalized nature starts with ACCORD-CADRE.
+      - name: amount_eur
+        description: Reported contract value in euros; award value is not money paid.
+      - name: amount_rationalised_eur
+        description: Contract value rationalised by the upstream DECP processing pipeline.
+      - name: amount_anomaly
+        description: Upstream amount anomaly classification.
+      - name: bids_received
+        description: Number of offers received; null means unknown.
+      - name: notification_date
+        description: Contract notification date.
+        data_tests: [not_null]
+      - name: modification_id
+        description: Reported modification sequence identifier; nullable for original awards.
+      - name: is_current_version
+        description: Upstream donneesActuelles flag identifying current contract data.
+      - name: joint_bid_type
+        description: Reported joint supplier grouping type.
+      - name: source_dataset
+        description: Upstream dataset identifier retained for lineage.
+      - name: supplier_siret_valid
+        description: True only for identifier type SIRET with exactly fourteen ASCII digits; no Luhn validation.
+      - name: supplier_siren
+        description: First nine digits of a format-valid supplier SIRET, otherwise null.
+      - name: has_duplicate_natural_key
+        description: More than one latest-load row shares contract UID, supplier identifier and modification ID.
+      - name: _load_id
+        description: Bronze ingestion load identifier for lineage.
+
+  - name: stg_ted__notices
+    description: Highest-version TED notice per publication number from the latest load.
+    columns:
+      - name: publication_number
+        description: TED publication number identifying the notice.
+        data_tests: [unique, not_null]
+      - name: publication_date
+        description: Notice publication date, without the source timezone suffix.
+      - name: notice_version
+        description: Numeric notice version retained by bronze deduplication.
+      - name: procedure_type
+        description: First reported procedure type.
+      - name: buyer_country
+        description: First reported buyer country in ISO3 form.
+      - name: buyer_identifier
+        description: First reported buyer identifier; multiple buyers are not expanded.
+      - name: buyer_name
+        description: First buyer name in eng, fra, nld, deu order, falling back to the first language key.
+      - name: total_value
+        description: Reported total notice value; may aggregate lots and is not a supplier-level measure.
+      - name: cpv_codes
+        description: Distinct reported CPV codes; list order is not guaranteed.
+      - name: cpv_division
+        description: First two digits of the first CPV code reported by the notice.
+      - name: _load_id
+        description: Bronze ingestion load identifier for lineage.
+
+  - name: stg_ted__winners
+    description: Latest-load winner positions; ambiguous notice arrays do not receive values or bid counts.
+    columns:
+      - name: publication_number
+        description: TED publication number linking the winner position to its notice.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_ted__notices')
+                field: publication_number
+      - name: winner_position
+        description: One-based position in the winner arrays; null for no-winner notices.
+      - name: winner_name
+        description: Winner name at this position in the preferred language; may contain personal data.
+      - name: winner_identifier
+        description: Raw winner identifier; may be a SIRET, SIREN, Belgian enterprise number or junk.
+      - name: winner_country
+        description: Reported ISO3 winner country at this position.
+      - name: lot_count
+        description: Number of lot result entries reported by the flat search response.
+      - name: winner_count
+        description: Maximum length of the selected names, identifiers and country arrays.
+      - name: value_count
+        description: Number of tender value entries reported by the notice.
+      - name: tender_value
+        description: Tender value assigned only for single or aligned pairing; null means unknown.
+      - name: tender_value_cur
+        description: Common reported currency or currency at a reliably paired value position.
+      - name: received_submissions
+        description: Offer count assigned only for supported pairing with a matching array length.
+      - name: pairing_status
+        description: Pairing evidence classification; aligned requires one lot and equal winner and value counts.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [single, aligned, ambiguous, no_winner]
+      - name: winner_siren
+        description: First nine digits of a fourteen-digit identifier, or the full nine-digit identifier; otherwise null.
+      - name: _load_id
+        description: Bronze ingestion load identifier for lineage.
+
+seeds:
+  - name: cpv_divisions
+    description: CPV divisions in the initial procurement analysis scope.
+    columns:
+      - name: division
+        description: Two-digit CPV division code.
+      - name: label
+        description: English label of the CPV division.

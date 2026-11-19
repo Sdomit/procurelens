@@ -1,0 +1,27 @@
+name: procurelens
+version: '0.1.0'
+config-version: 2
+profile: procurelens
+model-paths: [models]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target, dbt_packages]
+models:
+  procurelens:
+    +persist_docs: {relation: true, columns: true}
+    staging:
+      # ponytail: tables, not views; views over read_parquet keep the relative bronze path and
+      # break when the DuckDB file is opened outside dbt/ (Power BI, Streamlit)
+      +materialized: table
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+seeds:
+  procurelens:
+    cpv_divisions:
+      +column_types:
+        division: varchar
+        label: varchar

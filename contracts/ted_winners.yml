@@ -1,0 +1,24 @@
+name: ted_winners_bronze
+schema:
+  severity: error
+fields:
+  - name: publication_number
+    type: VARCHAR
+    required: true
+  - name: pairing_status
+    type: VARCHAR
+    required: true
+    accepted_values: [single, aligned, ambiguous, no_winner]
+  - name: winner_country
+    type: VARCHAR
+    required: false
+    regex: '^[A-Z]{3}$'
+    severity: warn
+  - name: tender_value
+    type: DOUBLE
+    required: false
+rules:
+  - name: tender_value_nonnegative
+    when: tender_value IS NOT NULL
+    assert: tender_value >= 0
+    severity: warn

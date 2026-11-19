@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 dependencies = ["duckdb>=2.0", "pyyaml>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "mypy", "types-PyYAML"]
+dev = ["pytest", "ruff", "mypy", "types-PyYAML", "dbt-core>=1.12", "dbt-duckdb>=1.11"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -30,5 +30,6 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["dbt: build and test dbt models on fixture bronze (skip with -m 'not dbt')"]
 pythonpath = ["src"]
 addopts = "--basetemp=.pytest_tmp"
