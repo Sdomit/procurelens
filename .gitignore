@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.duckdb
+*.duckdb.wal
+# ponytail: samples hold supplier names (some are natural persons); commit only after masking exists
+data/sample/*.parquet
+data/sample/*.json
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+.databricks/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
