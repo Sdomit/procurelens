@@ -1,0 +1,67 @@
+name: decp_bronze
+schema:
+  severity: error
+fields:
+  - name: uid
+    type: VARCHAR
+    required: true
+  - name: titulaire_id
+    type: VARCHAR
+    required: false
+  - name: titulaire_typeIdentifiant
+    type: VARCHAR
+    required: false
+    accepted_values: [SIRET, TVA, HORS-UE, HORS UE, UE, IREP, null]
+    severity: warn
+  - name: titulaire_nom
+    type: VARCHAR
+    required: false
+  - name: acheteur_id
+    type: VARCHAR
+    required: false
+  - name: acheteur_nom
+    type: VARCHAR
+    required: false
+  - name: montant
+    type: DOUBLE
+    required: false
+  - name: offresRecues
+    type: SMALLINT
+    required: false
+  - name: codeCPV
+    type: VARCHAR
+    required: false
+    regex: '^[0-9]{8}(-[0-9])?$'
+    severity: warn
+  - name: dateNotification
+    type: DATE
+    required: true
+  - name: donneesActuelles
+    type: BOOLEAN
+    required: false
+  - name: modification_id
+    type: SMALLINT
+    required: false
+  - name: idAccordCadre
+    type: VARCHAR
+    required: false
+  - name: nature
+    type: VARCHAR
+    required: false
+  - name: procedure
+    type: VARCHAR
+    required: false
+  - name: montant_anomalie
+    type: VARCHAR
+    required: false
+  - name: titulaire_categorie
+    type: VARCHAR
+    required: false
+  - name: sourceDataset
+    type: VARCHAR
+    required: false
+rules:
+  - name: titulaire_siret_format
+    when: '"titulaire_typeIdentifiant" = ''SIRET'''
+    assert: 'regexp_full_match("titulaire_id", ''^[0-9]{14}$'')'
+    severity: warn

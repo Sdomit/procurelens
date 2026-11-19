@@ -9,6 +9,7 @@ data/sample/*.parquet
 data/sample/*.json
 data/raw/
 data/bronze/
+data/quarantine/
 data/silver/
 data/gold/
 dbt/target/
@@ -18,3 +19,5 @@ dbt/logs/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+*.egg-info/
+.pytest_tmp/

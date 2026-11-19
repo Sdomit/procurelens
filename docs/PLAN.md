@@ -285,6 +285,16 @@ CI runs only on sample data (fast, free). No Databricks call from PR CI.
 5. Run fault test: duplicate load injected, scorecard turns red, pipeline quarantines it.
 6. Limitations slide.
 
+## Progress log
+
+**Phase 1a (2026-11-19), done**: DECP ingestion + YAML data contract + quarantine + PII-masked fixture + CI.
+First real load from data.gouv.fr (95 s): 3,397,932 source rows, 120,575 in scope,
+118,541 to bronze, 2,034 quarantined (`dateNotification` null). Warnings: 1,907 malformed SIRET,
+95 unknown `titulaire_typeIdentifiant`. 13 tests (schema drift, type drift, null key, bad SIRET,
+idempotency, duplicate load, privacy, scope).
+
+**Phase 1b, next**: TED discovery (search API) + eForms XML award parser, then dbt staging on DuckDB.
+
 ## 14. Next actions
 
 1. Phase 0 spikes (download one DECP parquet + one TED query; write findings into this file).
