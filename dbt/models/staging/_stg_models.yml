@@ -15,6 +15,14 @@ models:
         description: Buyer identifier as reported upstream.
       - name: buyer_name
         description: Buyer name as reported upstream; may contain personal data.
+      - name: buyer_region_code
+        description: Upstream French buyer region code.
+      - name: buyer_region_name
+        description: Upstream French buyer region name.
+      - name: buyer_category
+        description: Upstream buyer category.
+      - name: supplier_country
+        description: FRA for reported SIRET identifiers, otherwise unknown.
       - name: supplier_id
         description: Supplier identifier as reported; placeholders and malformed values are retained.
       - name: supplier_id_type

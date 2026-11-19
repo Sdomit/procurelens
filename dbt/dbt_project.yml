@@ -8,6 +8,10 @@ snapshot-paths: [snapshots]
 test-paths: [tests]
 macro-paths: [macros]
 clean-targets: [target, dbt_packages]
+vars:
+  cpv_divisions: ['48', '72', '79', '92']
+  # ponytail: fixed ceiling; per-division robust z-score if review shows false positives
+  value_outlier_eur: 100000000
 models:
   procurelens:
     +persist_docs: {relation: true, columns: true}

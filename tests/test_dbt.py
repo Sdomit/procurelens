@@ -100,3 +100,66 @@ def test_dbt_build_latest_bronze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
             "WHERE supplier_name = 'ACME DBT TEST'"
         ).fetchone() == (True, "HORS-UE", "ACCORD-CADRE", True, False)
         assert connection.execute("SELECT count(*) FROM cpv_divisions").fetchone() == (4,)
+        assert connection.execute("SELECT count(*) FROM fct_award_line").fetchone()[0] > 0
+        checks = {
+            row[0]
+            for row in connection.execute("SELECT check_name FROM mart_dq_scorecard").fetchall()
+        }
+        assert {
+            "decp_current_rows",
+            "decp_natural_key_duplicates",
+            "decp_value_missing_pct",
+            "decp_value_anomaly_pct",
+            "decp_bids_missing_pct",
+            "decp_siret_valid_pct",
+            "ted_pairing_usable_pct",
+            "ted_no_winner_pct",
+            "supplier_identified_pct",
+            "ted_fr_recon_match_pct",
+            "freshness_days_decp",
+            "freshness_days_ted",
+        } <= checks
+        assert connection.execute(
+            "SELECT count(*) = count(DISTINCT supplier_key) "
+            "AND count(*) = count(supplier_key) FROM dim_supplier"
+        ).fetchone() == (True,)
+        assert connection.execute(
+            "SELECT count(*) FROM int_supplier_mentions "
+            "WHERE source_system = 'ted' AND supplier_key_method IN ('kbo', 'name')"
+        ).fetchone()[0] > 0
+        assert connection.execute(
+            "SELECT supplier_key, supplier_key_method FROM int_supplier_mentions "
+            "WHERE source_system = 'ted' AND source_record_id = '100002-2025-2'"
+        ).fetchone() == ("BE:0333333333", "kbo")
+        assert connection.execute(
+            "SELECT supplier_key LIKE 'NAME:BEL:%', supplier_key_method "
+            "FROM int_supplier_mentions "
+            "WHERE source_system = 'ted' AND source_record_id = '100003-2025-4'"
+        ).fetchone() == (True, "name")
+        assert connection.execute(
+            "SELECT count(*) FROM fct_award_line WHERE source_system = 'ted' AND country = 'FRA'"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM int_award_lines WHERE source_system = 'decp'"
+        ).fetchone() == connection.execute(
+            "SELECT count(*) FROM (SELECT contract_uid, supplier_id, modification_id "
+            "FROM stg_decp__award_lines WHERE is_current_version "
+            "GROUP BY contract_uid, supplier_id, modification_id)"
+        ).fetchone()
+        assert connection.execute(
+            "SELECT count(*) FROM int_award_lines WHERE source_system = 'decp' "
+            "AND (value_status IN ('negative', 'anomaly')) AND amount_eur IS NOT NULL"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT award_count, bids_known_count, single_bid_count, single_bid_rate, median_bids "
+            "FROM mart_competition WHERE country = 'BEL' AND cpv_division = '48' AND year = 2025"
+        ).fetchone() == (3, 3, 1, pytest.approx(1 / 3), 3)
+        assert connection.execute(
+            "SELECT total_value_eur, hhi, top1_share, top3_share "
+            "FROM mart_market_concentration "
+            "WHERE country = 'BEL' AND cpv_division = '48' AND year = 2025"
+        ).fetchone() == pytest.approx((600, 10000 * (1 / 36 + 1 / 9 + 1 / 4), 0.5, 1))
+        assert connection.execute(
+            "SELECT count(*) FROM mart_new_entrants WHERE year = 2024 "
+            "AND (NOT is_baseline_year OR new_supplier_share IS NOT NULL)"
+        ).fetchone() == (0,)

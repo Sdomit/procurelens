@@ -1,0 +1,419 @@
+version: 2
+models:
+  - name: int_supplier_mentions
+    description: "All DECP rows and TED winner positions with deterministic supplier keys; Belgian identifiers may retain trailing UUID text before their first ten digits are selected."
+    columns:
+      - name: source_system
+        description: "Originating source, decp or ted."
+      - name: source_record_id
+        description: "DECP award line hash or TED publication number and winner position."
+      - name: raw_supplier_id
+        description: "Trimmed reported supplier identifier; blank becomes null."
+      - name: raw_supplier_name
+        description: "Trimmed reported supplier name; blank becomes null and names may contain personal data."
+      - name: supplier_country
+        description: "Reported ISO3 supplier country, or FRA for a DECP SIRET."
+      - name: supplier_key
+        description: "SIREN, KBO, VAT or country and normalized-name hash; ID-only fallbacks normalize the raw ID instead of a missing name."
+      - name: supplier_key_method
+        description: "Deterministic method, siren, kbo, vat, name or unidentified; name matching is not verified identity."
+  - name: int_award_lines
+    description: "Current DECP natural keys deduplicated by smallest source hash, plus TED winner rows including no-winner placeholders; all source countries are retained here."
+    columns:
+      - name: award_line_id
+        description: "DECP source hash or TED publication number and winner position; zero position denotes no winner."
+      - name: source_system
+        description: "Originating source, decp or ted."
+      - name: country
+        description: "Buyer country in ISO3 form."
+      - name: award_date
+        description: "DECP notification date or TED publication date; these are different event dates."
+      - name: buyer_key
+        description: "FR plus DECP buyer identifier, or TED buyer country plus reported identifier; null when unavailable."
+      - name: buyer_name
+        description: "Reported buyer name; may contain personal data."
+      - name: buyer_region_code
+        description: "French buyer region code; null for TED."
+      - name: buyer_region_name
+        description: "French buyer region name; null for TED."
+      - name: buyer_category
+        description: "Upstream French buyer category; null for TED."
+      - name: supplier_key
+        description: "Deterministic supplier identity; null when no name or identifier is available."
+      - name: cpv_code
+        description: "Reported DECP full CPV code; TED retains only its first division here."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: procedure
+        description: "DECP reported procedure or TED procedure type; source labels are retained."
+      - name: is_framework
+        description: "DECP framework flag; TED approximation is more than one winner and ambiguous pairing, not a verified legal framework."
+      - name: amount_eur
+        description: "Reported value excluding upstream anomalies, negatives and outliers above var value_outlier_eur; TED tender value only when currency is EUR. Award value is not money paid."
+      - name: amount_eur_raw
+        description: "Reported source value before exclusions; for TED its reported currency may be non-EUR."
+      - name: bids_received
+        description: "Offers received, null when unknown or TED pairing is unsupported."
+      - name: joint_bid_type
+        description: "Reported DECP supplier grouping; null for TED."
+      - name: value_status
+        description: "Value assessment: ok, missing, anomaly, negative or outlier (above var value_outlier_eur, default 100M EUR, excluded from value KPIs); non-EUR TED values are anomaly."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, missing, anomaly, negative, outlier]
+      - name: pairing_status
+        description: "TED pairing evidence; null for DECP."
+      - name: is_primary_source
+        description: "True for DECP France and TED Belgium; TED France is reconciliation only."
+      - name: duplicate_rows_dropped
+        description: "Extra current DECP rows removed for this natural key; zero for TED."
+  - name: int_ted_fr_reconciliation
+    description: "Eligible single-winner French TED notices matched to current DECP by exact buyer and SIREN within plus or minus 120 days; this is a candidate match, not proof of identical contracts."
+    columns:
+      - name: publication_number
+        description: "Eligible French TED publication number."
+      - name: matched
+        description: "Whether any eligible current DECP line matched."
+      - name: matched_award_line_id
+        description: "Lexically smallest matching DECP award line hash, otherwise null."
+      - name: days_diff
+        description: "Signed DECP notification date minus TED publication date in days for the selected match, otherwise null."
+  - name: dim_supplier
+    description: "One current canonical record per non-null deterministic supplier identity; observed attributes are chosen by frequency."
+    columns:
+      - name: supplier_key
+        description: "Non-null deterministic supplier key across all source mentions."
+        data_tests: [unique, not_null]
+      - name: supplier_name
+        description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
+      - name: supplier_country
+        description: "Most frequent non-null reported supplier country; lexical minimum breaks ties."
+      - name: supplier_key_method
+        description: "Deterministic key method, siren, kbo, vat or name."
+      - name: sme_category
+        description: "Most frequent valid DECP size class PME, ETI or GE; lexical minimum breaks ties; null when unknown."
+      - name: naf_code
+        description: "Most frequent non-null upstream DECP NAF activity code; lexical minimum breaks ties."
+      - name: first_award_date
+        description: "Earliest observed primary-source award date in the ingested window; reconciliation-only TED-France dates are excluded."
+      - name: mention_count
+        description: "All DECP rows plus TED winner mentions, including historical DECP modifications."
+      - name: name_variant_count
+        description: "Distinct normalized non-null reported names after accent, punctuation, whitespace and legal-word normalization."
+      - name: is_identified
+        description: "True for SIREN, KBO or VAT matching; no registry or checksum validation is implied."
+  - name: dim_buyer
+    description: "One row per non-null buyer key; each attribute uses its most frequent non-null value with lexical tie breaking."
+    columns:
+      - name: buyer_key
+        description: "Source-country-prefixed buyer identifier."
+        data_tests: [unique, not_null]
+      - name: buyer_name
+        description: "Most frequent reported buyer name; may contain personal data."
+      - name: country
+        description: "ISO3 buyer country."
+      - name: region_code
+        description: "French buyer region code, otherwise null."
+      - name: region_name
+        description: "French buyer region name, otherwise null."
+      - name: buyer_category
+        description: "Upstream French buyer category, otherwise null."
+  - name: dim_cpv_division
+    description: "In-scope CPV divisions from the governed seed."
+    columns:
+      - name: cpv_division
+        description: "Unique two-digit CPV division code."
+        data_tests: [unique, not_null]
+      - name: cpv_division_name
+        description: "English CPV division label."
+  - name: dim_date
+    description: "Daily calendar from 2024-01-01 through the build current_date, inclusive."
+    columns:
+      - name: date_day
+        description: "Unique calendar date."
+        data_tests: [unique, not_null]
+      - name: year
+        description: "Calendar year."
+      - name: quarter
+        description: "Calendar quarter from 1 to 4."
+      - name: month
+        description: "Calendar month from 1 to 12."
+      - name: iso_week
+        description: "ISO 8601 week number; the ISO week-year can differ from the calendar year."
+  - name: fct_award_line
+    description: "Primary sources only, DECP for France and TED for Belgium. Grain is one current award by supplier, with no-winner TED placeholders retained; source-reported values are not allocated among DECP co-contractors."
+    columns:
+      - name: award_line_id
+        description: "DECP source hash or TED publication number and winner position; zero position denotes no winner."
+        data_tests: [unique, not_null]
+      - name: source_system
+        description: "Originating source, decp or ted."
+      - name: country
+        description: "Buyer country in ISO3 form."
+      - name: award_date
+        description: "DECP notification date or TED publication date; these are different event dates."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: buyer_key
+        description: "FR plus DECP buyer identifier, or TED buyer country plus reported identifier; null when unavailable."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_buyer')
+                field: buyer_key
+      - name: buyer_name
+        description: "Reported buyer name; may contain personal data."
+      - name: buyer_region_code
+        description: "French buyer region code; null for TED."
+      - name: buyer_region_name
+        description: "French buyer region name; null for TED."
+      - name: buyer_category
+        description: "Upstream French buyer category; null for TED."
+      - name: supplier_key
+        description: "Deterministic supplier identity; null when no name or identifier is available."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key
+              config:
+                where: supplier_key is not null
+      - name: cpv_code
+        description: "Reported DECP full CPV code; TED retains only its first division here."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_cpv_division')
+                field: cpv_division
+      - name: procedure
+        description: "DECP reported procedure or TED procedure type; source labels are retained."
+      - name: is_framework
+        description: "DECP framework flag; TED approximation is more than one winner and ambiguous pairing, not a verified legal framework."
+      - name: amount_eur
+        description: "Reported value excluding upstream anomalies, negatives and outliers above var value_outlier_eur; TED tender value only when currency is EUR. Award value is not money paid."
+      - name: amount_eur_raw
+        description: "Reported source value before exclusions; for TED its reported currency may be non-EUR."
+      - name: bids_received
+        description: "Offers received, null when unknown or TED pairing is unsupported."
+      - name: joint_bid_type
+        description: "Reported DECP supplier grouping; null for TED."
+      - name: value_status
+        description: "Value assessment: ok, missing, anomaly, negative or outlier (above var value_outlier_eur, default 100M EUR, excluded from value KPIs); non-EUR TED values are anomaly."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, missing, anomaly, negative, outlier]
+      - name: pairing_status
+        description: "TED pairing evidence; null for DECP."
+      - name: is_primary_source
+        description: "True for DECP France and TED Belgium; TED France is reconciliation only."
+      - name: duplicate_rows_dropped
+        description: "Extra current DECP rows removed for this natural key; zero for TED."
+  - name: int_market_award_lines
+    description: "Primary award facts with a shared market definition and framework exclusion for value KPIs."
+    columns:
+      - name: award_line_id
+        description: "DECP source hash or TED publication number and winner position; zero position denotes no winner."
+      - name: source_system
+        description: "Originating source, decp or ted."
+      - name: country
+        description: "Buyer country in ISO3 form."
+      - name: award_date
+        description: "DECP notification date or TED publication date; these are different event dates."
+      - name: buyer_key
+        description: "FR plus DECP buyer identifier, or TED buyer country plus reported identifier; null when unavailable."
+      - name: buyer_name
+        description: "Reported buyer name; may contain personal data."
+      - name: buyer_region_code
+        description: "French buyer region code; null for TED."
+      - name: buyer_region_name
+        description: "French buyer region name; null for TED."
+      - name: buyer_category
+        description: "Upstream French buyer category; null for TED."
+      - name: supplier_key
+        description: "Deterministic supplier identity; null when no name or identifier is available."
+      - name: cpv_code
+        description: "Reported DECP full CPV code; TED retains only its first division here."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: procedure
+        description: "DECP reported procedure or TED procedure type; source labels are retained."
+      - name: is_framework
+        description: "DECP framework flag; TED approximation is more than one winner and ambiguous pairing, not a verified legal framework."
+      - name: amount_eur
+        description: "Reported value excluding upstream anomalies, negatives and outliers above var value_outlier_eur; TED tender value only when currency is EUR. Award value is not money paid."
+      - name: amount_eur_raw
+        description: "Reported source value before exclusions; for TED its reported currency may be non-EUR."
+      - name: bids_received
+        description: "Offers received, null when unknown or TED pairing is unsupported."
+      - name: joint_bid_type
+        description: "Reported DECP supplier grouping; null for TED."
+      - name: value_status
+        description: "Value assessment: ok, missing, anomaly, negative or outlier (above var value_outlier_eur, default 100M EUR, excluded from value KPIs); non-EUR TED values are anomaly."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, missing, anomaly, negative, outlier]
+      - name: pairing_status
+        description: "TED pairing evidence; null for DECP."
+      - name: is_primary_source
+        description: "True for DECP France and TED Belgium; TED France is reconciliation only."
+      - name: duplicate_rows_dropped
+        description: "Extra current DECP rows removed for this natural key; zero for TED."
+      - name: region
+        description: "French buyer region name, or Belgium for Belgian buyers."
+      - name: year
+        description: "Calendar year of award_date."
+      - name: is_value_eligible
+        description: "Known EUR value and no framework flag; used consistently in value marts."
+  - name: mart_market_concentration
+    description: "Market value concentration, excluding frameworks and unknown values. Null supplier keys form one unattributed value bucket so shares sum to one; supplier_count excludes that bucket. Zero total value produces null shares and HHI. Bands use the requested DOJ/FTC 1500 and 2500 boundaries; concentration is not evidence of wrongdoing."
+    columns:
+      - name: country
+        description: "ISO3 buyer country, FRA or BEL."
+      - name: region
+        description: "French buyer region name, possibly null; Belgium for Belgian buyers."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: year
+        description: "Calendar year of the source award date."
+      - name: award_count
+        description: "Number of award-supplier fact rows, not distinct contracts."
+      - name: valued_award_count
+        description: "Rows with known EUR value and no framework flag."
+      - name: total_value_eur
+        description: "Sum of eligible awarded values, not payments; null when none are known."
+      - name: supplier_count
+        description: "Distinct non-null supplier keys among value-eligible rows."
+      - name: supplier_known_count
+        description: "Award rows with a non-null supplier key."
+      - name: value_coverage_pct
+        description: "Percent of all award rows with known EUR value and no framework flag."
+      - name: supplier_coverage_pct
+        description: "Percent of all award rows with a non-null supplier key."
+      - name: hhi
+        description: "Sum of squared percentage supplier value shares, from 0 to 10000; null without a positive total."
+      - name: top1_share
+        description: "Largest supplier value share as a fraction from 0 to 1."
+      - name: top3_share
+        description: "Combined share of the three largest supplier value buckets as a fraction from 0 to 1."
+      - name: concentration_band
+        description: "Unconcentrated below 1500, moderate from 1500 through 2500, high above 2500; null when HHI is unknown."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [unconcentrated, moderate, high]
+      - name: low_sample
+        description: "True when award_count is below 10."
+  - name: mart_competition
+    description: "Market and source-reported procedure competition; bid statistics use known bid counts only, including zero."
+    columns:
+      - name: country
+        description: "ISO3 buyer country, FRA or BEL."
+      - name: region
+        description: "French buyer region name, possibly null; Belgium for Belgian buyers."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: year
+        description: "Calendar year of the source award date."
+      - name: procedure
+        description: "Source-reported procedure label."
+      - name: award_count
+        description: "Number of award-supplier fact rows, not distinct contracts."
+      - name: bids_known_count
+        description: "Award rows with a non-null bid count."
+      - name: bids_coverage_pct
+        description: "Percent of award rows with a known bid count."
+      - name: single_bid_count
+        description: "Award rows reporting exactly one bid."
+      - name: single_bid_rate
+        description: "Single-bid rows divided by rows with known bids; fraction from 0 to 1, null with no known bids."
+      - name: median_bids
+        description: "Median of known bid counts; null with no known bids."
+      - name: low_sample
+        description: "True when award_count is below 10."
+  - name: mart_new_entrants
+    description: "Observed new suppliers by market. The 2024 baseline is left-censored because earlier awards are outside the source window; its new_supplier_share is null. Later years describe first observation in this window, not company formation."
+    columns:
+      - name: country
+        description: "ISO3 buyer country, FRA or BEL."
+      - name: region
+        description: "French buyer region name, possibly null; Belgium for Belgian buyers."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: year
+        description: "Calendar year of the source award date."
+      - name: award_count
+        description: "Number of award-supplier fact rows, not distinct contracts."
+      - name: supplier_known_count
+        description: "Award rows linked to a supplier with a known first primary award date."
+      - name: supplier_coverage_pct
+        description: "Percent of award rows linked to a known supplier first award date."
+      - name: new_supplier_award_count
+        description: "Award rows whose supplier first appears in primary-source facts during this calendar year."
+      - name: new_supplier_share
+        description: "New-supplier award rows divided by all award rows; null for the left-censored 2024 baseline."
+      - name: is_baseline_year
+        description: "True for 2024, whose first-observation counts cannot identify real market entrants."
+      - name: low_sample
+        description: "True when award_count is below 10."
+  - name: mart_buyer_dependency
+    description: "Buyer and year dependency on eligible awarded value, excluding frameworks; unknown supplier keys form an unattributed value bucket and can be the top bucket."
+    columns:
+      - name: buyer_key
+        description: "Buyer identifier linking to dim_buyer; null when unavailable."
+      - name: year
+        description: "Calendar year of award_date."
+      - name: award_count
+        description: "Number of award-supplier fact rows, not distinct contracts."
+      - name: valued_award_count
+        description: "Rows with known EUR value and no framework flag."
+      - name: total_value_eur
+        description: "Sum of eligible awarded values, not payments; null when none are known."
+      - name: supplier_count
+        description: "Distinct non-null supplier keys among value-eligible rows."
+      - name: supplier_known_count
+        description: "Award rows with a non-null supplier key."
+      - name: value_coverage_pct
+        description: "Percent of all award rows with known EUR value and no framework flag."
+      - name: supplier_coverage_pct
+        description: "Percent of all award rows with a non-null supplier key."
+      - name: top_supplier_key
+        description: "Supplier with the largest eligible value; lexical key breaks ties, null can represent unattributed value."
+      - name: top_supplier_share
+        description: "Largest supplier bucket value divided by buyer eligible value; fraction from 0 to 1, null with zero or missing total."
+      - name: low_sample
+        description: "True when award_count is below 10."
+  - name: mart_dq_scorecard
+    description: "Long-format quality metrics with SQL-computed thresholds and warning status; missing metrics warn and raw populations remain visible. Thresholds are initial operational heuristics."
+    columns:
+      - name: check_name
+        description: "Stable unique quality check name."
+      - name: source_system
+        description: "Source assessed, decp, ted or all."
+      - name: metric_value
+        description: "Observed numeric metric cast to DOUBLE; null when a denominator or observation is unavailable."
+      - name: threshold
+        description: "DOUBLE threshold for the comparison, repeated in the check description."
+      - name: comparator
+        description: "Threshold comparison, greater than or equal or less than or equal."
+      - name: status
+        description: "Pass when the metric meets its threshold, otherwise warn, including missing metrics."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pass, warn]
+      - name: description
+        description: "Check definition with its chosen numeric threshold."
+      - name: award_count
+        description: "Check population size before deduplication where relevant; source rows, notices, mentions or eligible reconciliation notices depending on check_name."
+      - name: metric_coverage_pct
+        description: "Metric availability percentage, 100 if computable and 0 if missing; population size is in award_count."
+      - name: low_sample
+        description: "True when the check population award_count is below 10."

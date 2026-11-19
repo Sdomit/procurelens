@@ -9,6 +9,9 @@ with bronze as (
         id as contract_id,
         acheteur_id as buyer_id,
         acheteur_nom as buyer_name,
+        acheteur_region_code as buyer_region_code,
+        acheteur_region_nom as buyer_region_name,
+        acheteur_categorie as buyer_category,
         titulaire_id as supplier_id,
         nullif(replace(upper(trim(titulaire_typeIdentifiant)), 'HORS UE', 'HORS-UE'),
                'XXXXXXXXXXXXXXXX') as supplier_id_type,
@@ -44,5 +47,6 @@ with bronze as (
 )
 select
     *,
+    case when supplier_id_type = 'SIRET' then 'FRA' end as supplier_country,
     case when supplier_siret_valid then left(supplier_id, 9) end as supplier_siren
 from validated

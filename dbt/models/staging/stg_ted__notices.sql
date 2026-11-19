@@ -14,7 +14,11 @@ with bronze as (
         try_cast(json_extract_string(raw_json, '$."total-value"') as double) as total_value,
         list_distinct(cast(json_extract(raw_json, '$."classification-cpv"') as varchar[]))
             as cpv_codes,
-        left({{ ted_first('classification-cpv') }}, 2) as cpv_division,
+        -- first CPV may be out of scope (search matched a later code): take first in-scope one
+        left(list_filter(
+            cast(json_extract(raw_json, '$."classification-cpv"') as varchar[]),
+            lambda c: left(c, 2) in ('{{ var("cpv_divisions") | join("', '") }}')
+        )[1], 2) as cpv_division,
         _load_id
     from latest
 ), languages as (

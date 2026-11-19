@@ -312,7 +312,29 @@ retry) + winner/value pairing + TED contract + dbt staging on DuckDB. 30 tests.
 - **Cross-engine debt for Phase 4**: staging uses DuckDB-only SQL (`strip_accents`, `regexp_full_match`,
   `* exclude`); wrap in `adapter.dispatch` macros before running on Databricks.
 
-**Phase 2, next**: intermediate models (unified awards, supplier mentions), star schema, SCD2 snapshot, KPI marts, DQ scorecard.
+**Phase 2 (2026-11-19), done**: intermediate layer, star schema (dim_supplier, dim_buyer, dim_cpv_division,
+dim_date, fct_award_line), SCD2 snapshot on suppliers, 5 KPI marts, DQ scorecard. dbt on real data:
+PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
+
+- Source rule: DECP primary for France, TED primary for Belgium, TED-France only for reconciliation.
+- fct_award_line: 88,686 DECP-FR lines (85,939 valued) + 11,482 TED-BE lines (3,038 valued).
+- Deterministic entity resolution: 24,247 suppliers by SIREN, 1,985 by KBO, 955 by VAT, 12,273 by
+  normalized name only (Phase 3 target). One SIREN (EY Consulting) has 26 name variants across 276 mentions.
+- **Outlier rule added** after KPI review: one TED line (Vlaamse Overheid, 15.1 bn EUR) alone made Belgian IT
+  2024 look 93 % single-supplier; another (1.09 bn EUR software, small municipality) is a likely typo.
+  TED has no upstream anomaly flag, so values above `var('value_outlier_eur')` (100 M EUR) get
+  `value_status = 'outlier'` and leave value KPIs: 176 lines (153 DECP, 23 TED).
+- Fixed: TED negative values reached `amount_eur`; TED `cpv_division` used the first CPV even when out of scope
+  (1,107 FK failures), now first in-scope CPV.
+- Scorecard warns: `decp_natural_key_duplicates` 202; **`ted_fr_recon_match_pct` 41.7 % < 50 %**: only 42 % of
+  single-winner TED-France awards with SIRET buyer + SIREN winner have a DECP line (same buyer, supplier,
+  +-120 days). Either DECP coverage gaps or match rule too strict: investigate in Phase 3.
+- Findings preview: single-bid rate FR software (CPV 48) 64 % vs business services (79) 22 %; new-supplier
+  award share FR 33 % (2025) / 24 % (2026 partial). BE bid-count coverage only 9-28 %, shown as coverage.
+- Known: `low_sample` threshold 10 still lets small overseas markets (Saint-Pierre-et-Miquelon, Martinique)
+  top the HHI ranking; dashboards should default to award_count >= 50.
+
+**Phase 3, next**: fuzzy matching for name-only suppliers + 200-row labelled eval set, investigate recon gap.
 
 ## 14. Next actions
 

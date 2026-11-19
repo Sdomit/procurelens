@@ -1,0 +1,38 @@
+version: 2
+snapshots:
+  - name: snap_supplier
+    relation: ref('dim_supplier')
+    description: Supplier SCD2 attributes; history accrues across loads and does not reconstruct pre-snapshot changes.
+    config:
+      unique_key: supplier_key
+      strategy: check
+      check_cols: [supplier_name, sme_category, naf_code]
+    columns:
+      - name: supplier_key
+        description: "Non-null deterministic supplier key across all source mentions."
+      - name: supplier_name
+        description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
+      - name: supplier_country
+        description: "Most frequent non-null reported supplier country; lexical minimum breaks ties."
+      - name: supplier_key_method
+        description: "Deterministic key method, siren, kbo, vat or name."
+      - name: sme_category
+        description: "Most frequent valid DECP size class PME, ETI or GE; lexical minimum breaks ties; null when unknown."
+      - name: naf_code
+        description: "Most frequent non-null upstream DECP NAF activity code; lexical minimum breaks ties."
+      - name: first_award_date
+        description: "Earliest observed primary-source award date in the ingested window; reconciliation-only TED-France dates are excluded."
+      - name: mention_count
+        description: "All DECP rows plus TED winner mentions, including historical DECP modifications."
+      - name: name_variant_count
+        description: "Distinct normalized non-null reported names after accent, punctuation, whitespace and legal-word normalization."
+      - name: is_identified
+        description: "True for SIREN, KBO or VAT matching; no registry or checksum validation is implied."
+      - name: dbt_scd_id
+        description: "Snapshot version surrogate key."
+      - name: dbt_updated_at
+        description: "Snapshot observation timestamp."
+      - name: dbt_valid_from
+        description: "Version validity start timestamp."
+      - name: dbt_valid_to
+        description: "Version validity end timestamp; null for the active version."
