@@ -13,29 +13,29 @@ with mentions as (
 
     select
         'ted',
-        publication_number || '-' || cast(winner_position as varchar),
+        publication_number || '-' || cast(winner_position as {{ string_type() }}),
         nullif(trim(winner_identifier), ''),
         nullif(trim(winner_name), ''),
         winner_country,
         winner_siren,
-        cast(null as varchar)
+        cast(null as {{ string_type() }})
     from {{ ref('stg_ted__winners') }}
     where pairing_status <> 'no_winner' and winner_position is not null
 ), cleaned as (
     select *,
         regexp_replace(upper(raw_supplier_id), '^(BE)', '') as without_be,
-        regexp_replace(upper(raw_supplier_id), '[^A-Z0-9]', '', 'g') as alnum_id,
+        {{ regex_replace_all('upper(raw_supplier_id)', '[^A-Z0-9]', '') }} as alnum_id,
         {{ normalize_company_name('coalesce(raw_supplier_name, raw_supplier_id)') }} as normalized_name
     from mentions
 ), classified as (
     select *,
-        regexp_replace(without_be, '[ .]', '', 'g') as enterprise_id,
+        {{ regex_replace_all('without_be', '[ .]', '') }} as enterprise_id,
         case
             when siren is not null then 'siren'
-            when regexp_matches(regexp_replace(without_be, '[ .]', '', 'g'), '^[01][0-9]{9}')
+            when {{ regex_matches(regex_replace_all('without_be', '[ .]', ''), '^[01][0-9]{9}') }}
                 and (supplier_country = 'BEL' or upper(raw_supplier_id) like 'BE%') then 'kbo'
             when supplier_id_type = 'TVA'
-                or regexp_matches(upper(raw_supplier_id), '^[A-Z]{2}[0-9A-Z]{8,12}$') then 'vat'
+                or {{ regex_matches('upper(raw_supplier_id)', '^[A-Z]{2}[0-9A-Z]{8,12}$') }} then 'vat'
             when raw_supplier_name is null and raw_supplier_id is null then 'unidentified'
             else 'name'
         end as supplier_key_method

@@ -10,6 +10,8 @@ models:
       - name: raw_supplier_id
         description: "Trimmed reported supplier identifier; blank becomes null."
       - name: raw_supplier_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Trimmed reported supplier name; blank becomes null and names may contain personal data."
       - name: supplier_country
         description: "Reported ISO3 supplier country, or FRA for a DECP SIRET."
@@ -18,6 +20,8 @@ models:
       - name: supplier_key_method
         description: "Deterministic method, siren, kbo, vat, name or unidentified; name matching is not verified identity."
       - name: normalized_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Accent, punctuation, whitespace and legal-word normalized name, falling back to raw identifier; may contain personal data."
       - name: resolved_supplier_key
         description: "Accepted survivor key, otherwise the raw supplier key; null when unidentified."
@@ -100,6 +104,8 @@ models:
         description: "Non-null resolved survivor key across all source mentions."
         data_tests: [unique, not_null]
       - name: supplier_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
       - name: supplier_country
         description: "Most frequent non-null reported supplier country; lexical minimum breaks ties."
@@ -118,6 +124,8 @@ models:
       - name: is_identified
         description: "True for a SIREN, KBO or VAT survivor after resolution; no registry or checksum validation is implied."
       - name: normalized_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Normalized canonical supplier name; may contain personal data."
       - name: merged_key_count
         description: "Distinct raw keys represented by this survivor, including the survivor itself."

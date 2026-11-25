@@ -1,28 +1,14 @@
 """SQL validation of YAML landing contracts."""
 
 from dataclasses import asdict, dataclass
-from pathlib import Path
-from typing import Any, Literal, NotRequired, TypedDict, cast
+from typing import Any, Literal, cast
 
 import duckdb
-import yaml
 
-Severity = Literal["error", "warn"]
-
-
-class Field(TypedDict):
-    name: str
-    type: str
-    required: bool
-    accepted_values: NotRequired[list[str | None]]
-    regex: NotRequired[str]
-    severity: NotRequired[Severity]
-
-
-class Contract(TypedDict):
-    name: str
-    fields: list[Field]
-    rules: list[dict[str, str]]
+from procurelens.quality.expectations import Contract as Contract
+from procurelens.quality.expectations import Field as Field
+from procurelens.quality.expectations import Severity as Severity
+from procurelens.quality.expectations import load_contract as load_contract
 
 
 @dataclass(frozen=True)
@@ -46,11 +32,6 @@ class ContractResult:
 
     def to_dict(self) -> dict[str, Any]:
         return {"rejected": self.rejected, "checks": [asdict(check) for check in self.checks]}
-
-
-def load_contract(path: str | Path) -> Contract:
-    with Path(path).open(encoding="utf-8") as handle:
-        return cast(Contract, yaml.safe_load(handle))
 
 
 def identifier(value: str) -> str:

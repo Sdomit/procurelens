@@ -21,7 +21,7 @@ with bronze as (
         codeCPV as cpv_code,
         left(codeCPV, 2) as cpv_division,
         procedure,
-        upper(strip_accents(nature)) as nature_normalized,
+        {{ upper_unaccent('nature') }} as nature_normalized,
         idAccordCadre as id_accord_cadre,
         montant as amount_eur,
         montant_rationalise as amount_rationalised_eur,
@@ -38,11 +38,11 @@ with bronze as (
     from latest
 ), validated as (
     select
-        * exclude (id_accord_cadre),
+        {{ exclude_columns('id_accord_cadre') }},
         id_accord_cadre is not null or coalesce(nature_normalized like 'ACCORD-CADRE%', false)
             as is_framework,
         coalesce(supplier_id_type = 'SIRET'
-                 and regexp_full_match(supplier_id, '^[0-9]{14}$'), false) as supplier_siret_valid
+                 and {{ regex_full_match('supplier_id', '^[0-9]{14}$') }}, false) as supplier_siret_valid
     from normalized
 )
 select

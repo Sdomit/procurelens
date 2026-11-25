@@ -1,0 +1,14 @@
+name: ted_notices_bronze
+schema:
+  severity: error
+fields:
+  - name: publication_number
+    type: VARCHAR
+    required: true
+  - name: publication_date
+    type: DATE
+    required: true
+  - name: raw_json
+    type: VARCHAR
+    required: true
+rules: []

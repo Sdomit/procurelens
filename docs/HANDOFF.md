@@ -1,16 +1,16 @@
-# Handoff: ProcureLens portfolio project, Phase 4 next
-20261121 · repo procurelens (local only, no remote) · branch main
+# Handoff: ProcureLens portfolio project, Phase 4b next
+20261125 · repo procurelens (local only, no remote) · branch main
 
 ## Goal
 Data-management showcase for BE/FR data jobs: governed DECP (FR) + TED (BE) procurement warehouse, local DuckDB + dbt now, Databricks (Unity Catalog) in Phase 4, Power BI in Phase 5.
 
 ## Status
-- Done: Phases 0, 1a, 1b, 2, 3. `dbt build` PASS 88 / WARN 2 / ERROR 0; pytest 41 pass; ruff + mypy clean.
+- Done: Phases 0-3, 4a (Databricks port compiled offline, bundle + Lakeflow pipeline written, not yet deployed). `dbt build` PASS 88 / WARN 2 / ERROR 0; pytest 87 pass; ruff + mypy clean.
 - In progress: none.
 - Blocked (user actions): verify the 200 `codex-draft` labels in `data/labels/supplier_pairs.csv` before quoting precision; KBO/BCE registration (optional); Databricks Free Edition workspace + run `databricks/notebooks/00_egress_check.py` (needed Phase 4).
 
 ## Next step
-Phase 4: port dbt to Databricks (Unity Catalog, Delta, Lakeflow pipeline, Jobs, Asset Bundles). Edge ingestion -> upload to UC Volume if egress blocked. DuckDB-only SQL needs `adapter.dispatch`.
+Phase 4b: once workspace exists, follow `databricks/README.md` (deploy bundle, upload bronze, run job) and fix runtime gaps. Databricks dbt lives in `.venv-dbx` (dbt-databricks 1.13.1); offline check: `dbt compile --no-populate-cache --target databricks` with dummy DATABRICKS_* env vars.
 
 ## Key files
 - `docs/PLAN.md`: full plan; "Phase 0 findings" + "Progress log" hold every verified number and decision.
@@ -37,4 +37,4 @@ Phase 4: port dbt to Databricks (Unity Catalog, Delta, Lakeflow pipeline, Jobs, 
 - Open question: push to GitHub (public repo) now?
 
 ## Resume prompt (paste into new chat)
-> Continue ProcureLens in C:\Users\sarma\Documents\GitHub\Data\procurelens on branch main. Read docs/HANDOFF.md, then docs/PLAN.md "Progress log". Next: Phase 4 Databricks port. Codex writes code (run with `< /dev/null`), you review and run acceptance; never bypass the TED WAF.
+> Continue ProcureLens in C:\Users\sarma\Documents\GitHub\Data\procurelens on branch main. Read docs/HANDOFF.md, then docs/PLAN.md "Progress log". Next: Phase 4b deploy to Databricks. Codex writes code (run with `< /dev/null`), you review and run acceptance; never bypass the TED WAF.

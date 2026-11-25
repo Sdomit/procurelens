@@ -8,6 +8,9 @@ snapshot-paths: [snapshots]
 test-paths: [tests]
 macro-paths: [macros]
 clean-targets: [target, dbt_packages]
+on-run-start:
+  - "{{ config(enabled=target.type == 'databricks') }}{{ create_jaro_winkler_udf() }}"
+  - "{{ config(enabled=target.type == 'databricks') }}{{ create_supplier_mask() }}"
 vars:
   cpv_divisions: ['48', '72', '79', '92']
   # ponytail: fixed ceiling; per-division robust z-score if review shows false positives
@@ -17,25 +20,43 @@ vars:
 models:
   procurelens:
     +persist_docs: {relation: true, columns: true}
+    +file_format: "{{ 'delta' if target.type == 'databricks' else none }}"
+    +use_materialization_v2: "{{ target.type == 'databricks' }}"
     staging:
+      +schema: "{{ 'silver' if target.type == 'databricks' else none }}"
+      +databricks_tags: "{{ {'layer': 'silver'} if target.type == 'databricks' else {} }}"
       # ponytail: tables, not views; views over read_parquet keep the relative bronze path and
       # break when the DuckDB file is opened outside dbt/ (Power BI, Streamlit)
       +materialized: table
     intermediate:
-      +materialized: view
+      +schema: "{{ 'silver' if target.type == 'databricks' else none }}"
+      +databricks_tags: "{{ {'layer': 'silver'} if target.type == 'databricks' else {} }}"
+      +materialized: "{{ 'table' if target.type == 'databricks' else 'view' }}"
     marts:
+      +schema: "{{ 'gold' if target.type == 'databricks' else none }}"
+      +databricks_tags: "{{ {'layer': 'gold'} if target.type == 'databricks' else {} }}"
       +materialized: table
+snapshots:
+  procurelens:
+    +schema: "{{ 'gold' if target.type == 'databricks' else none }}"
+    +file_format: "{{ 'delta' if target.type == 'databricks' else none }}"
+    +persist_docs: {relation: true, columns: true}
+    +databricks_tags: "{{ {'layer': 'gold'} if target.type == 'databricks' else {} }}"
 seeds:
   procurelens:
+    +schema: "{{ 'silver' if target.type == 'databricks' else none }}"
+    +file_format: "{{ 'delta' if target.type == 'databricks' else none }}"
+    +persist_docs: {relation: true, columns: true}
+    +databricks_tags: "{{ {'layer': 'silver'} if target.type == 'databricks' else {} }}"
     supplier_match_overrides:
       +column_types:
-        source_key: varchar
-        target_key: varchar
-        decision: varchar
-        reviewer: varchar
-        reviewed_on: varchar
-        note: varchar
+        source_key: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        target_key: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        decision: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        reviewer: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        reviewed_on: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        note: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
     cpv_divisions:
       +column_types:
-        division: varchar
-        label: varchar
+        division: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        label: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"

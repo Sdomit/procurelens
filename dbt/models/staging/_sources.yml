@@ -1,20 +1,23 @@
 version: 2
 sources:
   - name: bronze
+    database: "{{ target.catalog if target.type == 'databricks' else target.database }}"
+    schema: "{{ 'bronze' if target.type == 'databricks' else target.schema }}"
     description: Validated bronze Parquet partitions with load lineage.
     tables:
       - name: decp
+        identifier: "{{ 'decp_award_lines' if target.type == 'databricks' else 'decp' }}"
         description: French award source rows, including suppliers and modifications.
         meta:
           external_location: >-
-            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/decp/*/decp.parquet', hive_partitioning = true)
+            {% if target.type == 'duckdb' %}read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/decp/*/decp.parquet', hive_partitioning = true){% endif %}
       - name: ted_notices
         description: TED notices with links removed and highest notice version retained per load.
         meta:
           external_location: >-
-            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/notices_raw.parquet', hive_partitioning = true)
+            {% if target.type == 'duckdb' %}read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/notices_raw.parquet', hive_partitioning = true){% endif %}
       - name: ted_winners
         description: TED winner positions with conservative value pairing.
         meta:
           external_location: >-
-            read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/winners.parquet', hive_partitioning = true)
+            {% if target.type == 'duckdb' %}read_parquet('{{ env_var("PROCURELENS_DATA", "../data") | replace("\\", "/") | replace("'", "''") }}/bronze/ted/*/winners.parquet', hive_partitioning = true){% endif %}

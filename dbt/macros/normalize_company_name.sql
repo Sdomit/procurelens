@@ -23,3 +23,12 @@ trim(regexp_replace(
     {% set expression %}upper(strip_accents({{ col }})){% endset %}
     {{ company_name_words(expression, true) }}
 {%- endmacro %}
+
+{% macro databricks__normalize_company_name(col) -%}
+trim(regexp_replace(
+    regexp_replace(
+        regexp_replace({{ upper_unaccent(col) }}, r'[^A-Z0-9 ]', ' '),
+        r'\b(SA|SAS|SASU|SARL|EURL|SNC|NV|BV|BVBA|SRL|SPRL|GMBH|LTD|LIMITED|INC)\b', ''
+    ), r'\s+', ' '
+))
+{%- endmacro %}

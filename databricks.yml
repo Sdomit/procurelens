@@ -1,0 +1,94 @@
+bundle:
+  name: procurelens
+
+variables:
+  catalog:
+    default: procurelens
+  warehouse_id:
+    description: SQL warehouse used by the dbt task.
+
+sync:
+  include:
+    - contracts/**
+    - src/**
+    - dbt/**
+    - databricks/pipelines/**
+  exclude:
+    - .venv/**
+    - .venv-dbx/**
+    - data/**
+    - docs/**
+    - dbt/target/**
+    - dbt/logs/**
+
+resources:
+  schemas:
+    raw:
+      name: raw
+      catalog_name: ${var.catalog}
+    bronze:
+      name: bronze
+      catalog_name: ${var.catalog}
+    silver:
+      name: silver
+      catalog_name: ${var.catalog}
+    gold:
+      name: gold
+      catalog_name: ${var.catalog}
+  volumes:
+    landing:
+      name: landing
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      volume_type: MANAGED
+  pipelines:
+    bronze:
+      name: procurelens_bronze
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.bronze.name}
+      libraries:
+        - file:
+            path: ./databricks/pipelines/bronze.py
+      environment:
+        dependencies:
+          - pyyaml>=6
+      configuration:
+        procurelens.catalog: ${var.catalog}
+        procurelens.contracts_path: ${workspace.file_path}/contracts
+        procurelens.src_path: ${workspace.file_path}/src
+        procurelens.landing_path: /Volumes/${var.catalog}/${resources.schemas.raw.name}/${resources.volumes.landing.name}
+  jobs:
+    procurelens_daily:
+      name: procurelens_daily
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.bronze.id}
+            full_refresh: false
+        - task_key: dbt
+          depends_on:
+            - task_key: bronze
+          environment_key: dbt
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: ${resources.schemas.silver.name}
+            commands:
+              - dbt build
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt-databricks==1.13.1
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production

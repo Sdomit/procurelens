@@ -1,6 +1,6 @@
 {{ config(materialized='table') }}
 
-with recursive identified_candidates as (
+{{ supplier_resolution_with() }} identified_candidates as (
     select source_key, score,
         row_number() over (partition by source_key order by score desc, candidate_key) as identified_rank
     from {{ ref('int_supplier_match_candidates') }}
@@ -81,14 +81,7 @@ with recursive identified_candidates as (
             when decision in ('auto_merge', 'manual_accept')
             then candidate_key else source_key end as resolved_key
     from decisions
-), resolution_paths (source_key, resolved_key) as (
-    select source_key, resolved_key from initial_resolutions
-    union
-    select p.source_key, t.resolved_key
-    from resolution_paths p
-    inner join initial_resolutions t on p.resolved_key = t.source_key
-    where t.resolved_key <> t.source_key
-), final_targets as (
+), {{ supplier_resolution_paths() }}, final_targets as (
     select p.source_key, p.resolved_key
     from resolution_paths p
     left join initial_resolutions t on p.resolved_key = t.source_key

@@ -4,7 +4,7 @@ with decp as (
         sum(case when amount_anomaly is not null or amount_eur < 0 then 1 else 0 end) as value_anomaly,
         sum(case when bids_received is null then 1 else 0 end) as bids_missing,
         sum(case when supplier_siret_valid then 1 else 0 end) as siret_valid,
-        cast(current_date - max(notification_date) as integer) as freshness_days
+        {{ days_between('max(notification_date)', 'current_date') }} as freshness_days
     from {{ ref('stg_decp__award_lines') }} where is_current_version
 ), duplicates as (
     select coalesce(sum(duplicate_rows_dropped), 0) as rows_dropped
@@ -17,7 +17,7 @@ with decp as (
         sum(case when p.pairing_status in ('single', 'aligned') then 1 else 0 end) as usable,
         sum(case when p.pairing_status <> 'no_winner' then 1 else 0 end) as with_winner,
         sum(case when p.pairing_status = 'no_winner' then 1 else 0 end) as no_winner,
-        cast(current_date - max(n.publication_date) as integer) as freshness_days
+        {{ days_between('max(n.publication_date)', 'current_date') }} as freshness_days
     from {{ ref('stg_ted__notices') }} n
     left join notice_pairing p using (publication_number)
 ), suppliers as (
@@ -27,13 +27,13 @@ with decp as (
     from {{ ref('int_supplier_mentions') }}
 ), fuzzy as (
     select count(*) as name_key_count,
-        count(*) filter (where decision in ('auto_merge', 'auto_merge_exact_name')) as auto_merged,
-        count(*) filter (where decision = 'auto_merge_exact_name') as exact_name_merged,
-        count(*) filter (where decision = 'review') as review_count
+        {{ count_where("decision in ('auto_merge', 'auto_merge_exact_name')") }} as auto_merged,
+        {{ count_where("decision = 'auto_merge_exact_name'") }} as exact_name_merged,
+        {{ count_where("decision = 'review'") }} as review_count
     from {{ ref('int_supplier_matches') }}
 ), reconciliation as (
     select count(*) as eligible_count, sum(case when matched then 1 else 0 end) as matched_count,
-        count(*) filter (where match_level = 'siret_current') as strict_count
+        {{ count_where("match_level = 'siret_current'") }} as strict_count
     from {{ ref('int_ted_fr_reconciliation') }}
 ), metrics as (
     select 'decp_current_rows' as check_name, 'decp' as source_system,

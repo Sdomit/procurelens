@@ -16,7 +16,7 @@ select
     d.notification_date as award_date,
     'FR:' || d.buyer_id as buyer_key,
     d.buyer_name,
-    cast(d.buyer_region_code as varchar) as buyer_region_code,
+    cast(d.buyer_region_code as {{ string_type() }}) as buyer_region_code,
     d.buyer_region_name,
     d.buyer_category,
     s.resolved_supplier_key as supplier_key,
@@ -39,7 +39,7 @@ select
         when d.amount_eur > {{ var('value_outlier_eur') }} then 'outlier'
         else 'ok'
     end as value_status,
-    cast(null as varchar) as pairing_status,
+    cast(null as {{ string_type() }}) as pairing_status,
     true as is_primary_source,
     d.duplicate_rows_dropped
 from current_decp d
@@ -50,18 +50,18 @@ where d.duplicate_rank = 1
 union all
 
 select
-    w.publication_number || '-' || cast(coalesce(w.winner_position, 0) as varchar),
+    w.publication_number || '-' || cast(coalesce(w.winner_position, 0) as {{ string_type() }}),
     'ted',
     n.buyer_country,
     n.publication_date,
     n.buyer_country || ':' || n.buyer_identifier,
     n.buyer_name,
-    cast(null as varchar),
-    cast(null as varchar),
-    cast(null as varchar),
+    cast(null as {{ string_type() }}),
+    cast(null as {{ string_type() }}),
+    cast(null as {{ string_type() }}),
     s.resolved_supplier_key,
     s.supplier_key,
-    cast(null as varchar),
+    cast(null as {{ string_type() }}),
     n.cpv_division,
     n.procedure_type,
     w.winner_count > 1 and w.pairing_status = 'ambiguous',
@@ -72,7 +72,7 @@ select
     end,
     w.tender_value,
     w.received_submissions,
-    cast(null as varchar),
+    cast(null as {{ string_type() }}),
     case
         when w.tender_value_cur <> 'EUR' then 'anomaly'
         when w.tender_value < 0 then 'negative'
@@ -87,4 +87,4 @@ from {{ ref('stg_ted__winners') }} w
 inner join {{ ref('stg_ted__notices') }} n using (publication_number)
 left join {{ ref('int_supplier_mentions') }} s
     on s.source_system = 'ted'
-    and s.source_record_id = w.publication_number || '-' || cast(w.winner_position as varchar)
+    and s.source_record_id = w.publication_number || '-' || cast(w.winner_position as {{ string_type() }})

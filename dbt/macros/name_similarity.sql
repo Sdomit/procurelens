@@ -8,6 +8,12 @@
     )
 {%- endmacro %}
 
+{% macro databricks__name_similarity(a, b) -%}
+    {{ adapter.quote(target.catalog) }}.{{ adapter.quote(target.schema) }}.jaro_winkler_similarity(
+        {{ normalize_company_name(a) }}, {{ normalize_company_name(b) }}
+    )
+{%- endmacro %}
+
 {% macro default__name_similarity(a, b) -%}
     {% set left_name %}{{ normalize_company_name(a) }}{% endset %}
     {% set right_name %}{{ normalize_company_name(b) }}{% endset %}

@@ -33,6 +33,8 @@ models:
                 values: [SIRET, TVA, HORS-UE, UE, IREP]
               config: {severity: warn}
       - name: supplier_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: Supplier name as reported upstream; may contain personal data.
       - name: supplier_category
         description: Upstream SIRENE company size class, typically PME, ETI or GE.
@@ -117,6 +119,8 @@ models:
       - name: winner_position
         description: One-based position in the winner arrays; null for no-winner notices.
       - name: winner_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: Winner name at this position in the preferred language; may contain personal data.
       - name: winner_identifier
         description: Raw winner identifier; may be a SIRET, SIREN, Belgian enterprise number or junk.

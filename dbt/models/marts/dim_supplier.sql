@@ -1,5 +1,5 @@
 with mentions as (
-    select * exclude (supplier_key), supplier_key as supplier_key_raw,
+    select {{ exclude_columns('supplier_key') }}, supplier_key as supplier_key_raw,
         resolved_supplier_key as supplier_key
     from {{ ref('int_supplier_mentions') }} where resolved_supplier_key is not null
 ), attributes as (
@@ -38,8 +38,8 @@ with mentions as (
     select supplier_key, count(*) as mention_count,
         count(distinct {{ normalize_company_name('raw_supplier_name') }}) as name_variant_count,
         count(distinct supplier_key_raw) as merged_key_count,
-        case when count(*) filter (where resolution_method = 'manual') > 0 then 'manual'
-            when count(*) filter (where resolution_method = 'fuzzy_auto') > 0 then 'fuzzy_auto'
+        case when {{ count_where("resolution_method = 'manual'") }} > 0 then 'manual'
+            when {{ count_where("resolution_method = 'fuzzy_auto'") }} > 0 then 'fuzzy_auto'
             else max(supplier_key_method) end as resolution_method
     from mentions group by supplier_key
 ), first_dates as (

@@ -352,8 +352,21 @@ PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
 - Float noise: share/HHI bound tests use 1e-9 / 1e-6 tolerance (dependency share = 1.0000000000000002).
 - Checks: dbt build PASS 88 / WARN 2 / ERROR 0 (90 nodes); pytest 41; ruff + mypy clean.
 
-**Phase 4, next**: Databricks Free Edition (Unity Catalog, Delta, Lakeflow, Jobs, Asset Bundles); needs workspace +
-egress check first.
+### Phase 4a: Databricks portability, offline (2026-11-25)
+- Every DuckDB-only construct behind `adapter.dispatch` (`duckdb__` = previous SQL, `databricks__` = Spark SQL):
+  sources (bronze read_parquet vs UC tables), JSON/array functions, `* exclude` -> `* except`, regex, accents,
+  string types, date spine (`sequence` vs recursive CTE), freshness `datediff`. Layer schemas silver/gold on UC only.
+- Jaro-Winkler on Databricks = Unity Catalog Python UDF created in `on-run-start`; parity test vs DuckDB on 40 pairs.
+- Governance: table tags, column tag `pii` on supplier names, column mask for non-`procurelens_reviewers`.
+- Asset Bundle `databricks.yml`: schemas raw/bronze/silver/gold, managed volume `raw.landing`, serverless Lakeflow
+  pipeline `databricks/pipelines/bronze.py` (Auto Loader, expectations generated from `contracts/*.yml` via
+  `procurelens.quality.expectations`, quarantine tables), job `procurelens_daily` (pipeline -> dbt_task).
+- Verified offline: DuckDB build identical (PASS 88 / WARN 2, same row counts and scorecard); pytest 87; Databricks
+  target compiles (`dbt compile --no-populate-cache`, separate `.venv-dbx`: dbt-databricks 1.13.1 conflicts with
+  dbt-duckdb pins); 81 compiled files parse with sqlglot `databricks` dialect. **Not yet run on a workspace.**
+
+**Phase 4b, next**: user creates Free Edition workspace + runs `00_egress_check.py`; then bundle deploy/run and fix
+runtime gaps (function existence, mask, dbt_task profile).
 
 ## 14. Next actions
 

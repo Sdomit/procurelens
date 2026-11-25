@@ -7,10 +7,15 @@ snapshots:
       unique_key: supplier_key
       strategy: check
       check_cols: [supplier_name, sme_category, naf_code]
+      post_hook:
+        - "{{ mask_snapshot_column('supplier_name') }}"
+        - "{{ mask_snapshot_column('normalized_name') }}"
     columns:
       - name: supplier_key
         description: "Non-null resolved survivor supplier key across all source mentions."
       - name: supplier_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
       - name: supplier_country
         description: "Most frequent non-null reported supplier country; lexical minimum breaks ties."
@@ -29,6 +34,8 @@ snapshots:
       - name: is_identified
         description: "True for SIREN, KBO or VAT matching; no registry or checksum validation is implied."
       - name: normalized_name
+        databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
+        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Normalized canonical supplier name; may contain personal data."
       - name: merged_key_count
         description: "Distinct raw keys represented by this survivor, including the survivor itself."
