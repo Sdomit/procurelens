@@ -9,7 +9,7 @@ snapshots:
       check_cols: [supplier_name, sme_category, naf_code]
     columns:
       - name: supplier_key
-        description: "Non-null deterministic supplier key across all source mentions."
+        description: "Non-null resolved survivor supplier key across all source mentions."
       - name: supplier_name
         description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
       - name: supplier_country
@@ -28,6 +28,12 @@ snapshots:
         description: "Distinct normalized non-null reported names after accent, punctuation, whitespace and legal-word normalization."
       - name: is_identified
         description: "True for SIREN, KBO or VAT matching; no registry or checksum validation is implied."
+      - name: normalized_name
+        description: "Normalized canonical supplier name; may contain personal data."
+      - name: merged_key_count
+        description: "Distinct raw keys represented by this survivor, including the survivor itself."
+      - name: resolution_method
+        description: "manual when an accepted override contributes, fuzzy_auto when an automatic merge contributes, otherwise the survivor deterministic method."
       - name: dbt_scd_id
         description: "Snapshot version surrogate key."
       - name: dbt_updated_at

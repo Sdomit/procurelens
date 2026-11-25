@@ -1,0 +1,134 @@
+version: 2
+models:
+  - name: int_supplier_mentions_raw
+    description: "Unresolved supplier mentions, separated from resolution to keep the dbt graph acyclic."
+    columns:
+      - name: source_system
+        description: "Originating source, decp or ted."
+      - name: source_record_id
+        description: "DECP award line hash or TED publication number and winner position."
+      - name: raw_supplier_id
+        description: "Trimmed reported supplier identifier, null when blank."
+      - name: raw_supplier_name
+        description: "Trimmed reported name; may contain personal data."
+      - name: supplier_country
+        description: "Reported ISO3 country or FRA for a DECP SIRET; null when unknown."
+      - name: supplier_key
+        description: "Raw SIREN, KBO, VAT or country and normalized-name hash key."
+      - name: supplier_key_method
+        description: "Deterministic siren, kbo, vat, name or unidentified classification."
+      - name: normalized_name
+        description: "Normalized reported name or identifier fallback; may contain personal data."
+  - name: int_supplier_keys
+    description: "One unresolved supplier key with its most frequent normalized name and country; lexical order breaks ties."
+    columns:
+      - name: supplier_key
+        description: "Unique non-null raw deterministic supplier key."
+        data_tests: [unique, not_null]
+      - name: supplier_key_method
+        description: "Deterministic siren, kbo, vat or name method."
+      - name: supplier_country
+        description: "Representative ISO3 supplier country, UNK when missing."
+      - name: normalized_name
+        description: "Most frequent normalized name or identifier fallback per key; may contain personal data."
+      - name: mention_count
+        description: "All source mentions of this raw key, including historical DECP modifications."
+  - name: int_supplier_match_candidates
+    description: "Candidates for name-only sources scoring at least 0.80: top three overall, top two identified, and all exact name-only duplicates involving NAME:UNK:. Block on country or UNK, first four normalized characters and minimum length ratio 0.6."
+    columns:
+      - name: source_key
+        description: "Name-only raw key being evaluated."
+      - name: candidate_key
+        description: "Different identified or name-only raw key in the same name and country block."
+      - name: source_name
+        description: "Normalized source name; may contain personal data."
+      - name: candidate_name
+        description: "Normalized candidate name; may contain personal data."
+      - name: candidate_method
+        description: "Candidate deterministic method: siren, kbo, vat or name."
+      - name: score
+        description: "Dispatched name similarity from zero to one; DuckDB uses Jaro-Winkler."
+      - name: rank
+        description: "Rank within source key by descending score, identified candidate first on ties, then lexical candidate key. Retained identified runners-up and exact duplicates may rank below three."
+  - name: int_supplier_matches
+    description: "One decision per name-only key; overrides take precedence. Automatic identified matches require a 0.02 lead over the identified runner-up. Exact name-only duplicates involving NAME:UNK: merge toward a known country, otherwise the smaller key. Short names enter review. Accepted targets are flattened to the final survivor; invalid targets and cycles fail dbt tests."
+    columns:
+      - name: source_key
+        description: "Unique name-only raw key, including keys without candidates."
+        data_tests: [unique, not_null]
+      - name: candidate_key
+        description: "Override target when supplied, otherwise the preferred exact-name duplicate or highest ranked candidate; null without a candidate. May differ from the final survivor after chain flattening."
+      - name: score
+        description: "Selected candidate similarity, one for exact-name duplicates; null without a candidate and not evidence for an override target."
+      - name: decision
+        description: "Manual accept or reject wins. Automatic merges require a source name of at least six characters and at least eight for a single token. Identified candidates at match_auto_threshold need a lead of at least 0.02; exact name-only duplicates involving NAME:UNK: use auto_merge_exact_name. Other candidates at match_review_threshold enter review."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [manual_accept, manual_reject, auto_merge, auto_merge_exact_name, review, no_match]
+      - name: review_reason
+        description: "Review cause: ambiguous identified leaders, short source name, ineligible name-only candidate, or score band, in that precedence order. Null outside review."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ambiguous_identified_candidates, short_name, name_only_candidate, score_band]
+      - name: resolved_key
+        description: "Final accepted target for auto_merge, auto_merge_exact_name or manual_accept; otherwise source_key. Must exist and resolve to itself."
+        data_tests: [not_null]
+  - name: mart_supplier_review_queue
+    description: "Review decisions ordered by source mention count descending; contains supplier names and should be handled as personal data."
+    columns:
+      - name: source_key
+        description: "Name-only key awaiting human review."
+      - name: candidate_key
+        description: "Best candidate key proposed for review."
+      - name: source_name
+        description: "Normalized source name; may contain personal data."
+      - name: candidate_name
+        description: "Normalized candidate name; may contain personal data."
+      - name: score
+        description: "Best candidate similarity from zero to one."
+      - name: review_reason
+        description: "Reason for human review, propagated from int_supplier_matches."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ambiguous_identified_candidates, short_name, name_only_candidate, score_band]
+      - name: source_mention_count
+        description: "All mentions of the raw source key."
+      - name: candidate_mention_count
+        description: "All mentions of the raw candidate key."
+      - name: country
+        description: "Source ISO3 country or UNK when unknown."
+      - name: seed_line
+        description: "Ready-to-paste override CSV row with accept selected and blank reviewer, reviewed_on and note; complete those fields and change to reject if appropriate."
+seeds:
+  - name: supplier_match_overrides
+    description: "Human supplier resolution decisions; accepted targets must exist and resolution follows them to the final survivor. Cycles fail dbt tests."
+    columns:
+      - name: source_key
+        description: "Name-only raw key whose decision is overridden."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_supplier_keys')
+                field: supplier_key
+      - name: target_key
+        description: "Existing target key for accept, followed to its final survivor; may be blank for reject."
+      - name: decision
+        description: "Human decision, accept or reject."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [accept, reject]
+      - name: reviewer
+        description: "Reviewer identifier for the manual decision."
+      - name: reviewed_on
+        description: "ISO date of manual review, stored as text."
+      - name: note
+        description: "Reviewer explanation for the decision; avoid unnecessary personal data."

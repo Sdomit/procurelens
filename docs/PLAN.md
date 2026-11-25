@@ -334,7 +334,26 @@ PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
 - Known: `low_sample` threshold 10 still lets small overseas markets (Saint-Pierre-et-Miquelon, Martinique)
   top the HHI ranking; dashboards should default to award_count >= 50.
 
-**Phase 3, next**: fuzzy matching for name-only suppliers + 200-row labelled eval set, investigate recon gap.
+### Phase 3: entity resolution + reconciliation (2026-11-21)
+- **Recon gap diagnosed**: of 2,153 unmatched TED-FR awards, 1,655 have no buyer+supplier pair in DECP at all
+  (coverage gap); 498 exist in full DECP within +-120 days, about half coded under out-of-scope CPVs (71, 50, 30, 32).
+  Rule widened to buyer SIRET-current or SIREN-any-version: `ted_fr_recon_match_pct` 41.7 % -> **48.5 %** (still warn
+  at 50 %, kept honest); strict rate 41.7 % reported as info.
+- DECP URL changes daily (404 on yesterday's link): `--source latest` resolves `decp.parquet` via data.gouv API,
+  records `resolved_source` + `last_modified` in `_dq.json`.
+- **Fuzzy matching** (`jaro_winkler` via `adapter.dispatch` macro `name_similarity`, same country, blocking):
+  12,273 name-only keys -> auto_merge 3,253 + auto_merge_exact_name 1,859 (UNK-country duplicates) + review 2,972 +
+  no_match 4,189. Guards after first-pass review: tie margin 0.02 (`ambiguous_identified_candidates` 486),
+  short names (1,477), name-only candidates (366), score band 0.90-0.97 (643). Manual override seed, review-queue
+  mart, SCD2 snapshot. `supplier_identified_pct` 77.4 % -> 82.8 %. Review queue 2,972 > 2,000 = warn.
+- **Eval set**: 200 stratified pairs (4 bands x 50), labels in gitignored `data/labels/` (names = personal data
+  for sole traders); metrics JSON has no names. On **draft labels (codex-draft, not yet human-verified)**: threshold
+  0.97 precision 1.000 / recall 0.416; 0.95 -> 0.863 / 0.818; 0.90 -> 0.639 / 0.987. Supports 0.97 auto + review band.
+- Float noise: share/HHI bound tests use 1e-9 / 1e-6 tolerance (dependency share = 1.0000000000000002).
+- Checks: dbt build PASS 88 / WARN 2 / ERROR 0 (90 nodes); pytest 41; ruff + mypy clean.
+
+**Phase 4, next**: Databricks Free Edition (Unity Catalog, Delta, Lakeflow, Jobs, Asset Bundles); needs workspace +
+egress check first.
 
 ## 14. Next actions
 

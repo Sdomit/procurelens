@@ -1,7 +1,7 @@
 version: 2
 models:
   - name: int_supplier_mentions
-    description: "All DECP rows and TED winner positions with deterministic supplier keys; Belgian identifiers may retain trailing UUID text before their first ten digits are selected."
+    description: "All DECP rows and TED winner positions with raw deterministic keys and reviewed or automatic resolution; Belgian identifiers may retain trailing UUID text before their first ten digits are selected."
     columns:
       - name: source_system
         description: "Originating source, decp or ted."
@@ -17,6 +17,12 @@ models:
         description: "SIREN, KBO, VAT or country and normalized-name hash; ID-only fallbacks normalize the raw ID instead of a missing name."
       - name: supplier_key_method
         description: "Deterministic method, siren, kbo, vat, name or unidentified; name matching is not verified identity."
+      - name: normalized_name
+        description: "Accent, punctuation, whitespace and legal-word normalized name, falling back to raw identifier; may contain personal data."
+      - name: resolved_supplier_key
+        description: "Accepted survivor key, otherwise the raw supplier key; null when unidentified."
+      - name: resolution_method
+        description: "Raw deterministic method, fuzzy_auto for automatic merges, or manual for accepted overrides."
   - name: int_award_lines
     description: "Current DECP natural keys deduplicated by smallest source hash, plus TED winner rows including no-winner placeholders; all source countries are retained here."
     columns:
@@ -39,7 +45,9 @@ models:
       - name: buyer_category
         description: "Upstream French buyer category; null for TED."
       - name: supplier_key
-        description: "Deterministic supplier identity; null when no name or identifier is available."
+        description: "Resolved survivor supplier identity; null when no name or identifier is available."
+      - name: supplier_key_raw
+        description: "Raw deterministic supplier key before fuzzy or manual resolution."
       - name: cpv_code
         description: "Reported DECP full CPV code; TED retains only its first division here."
       - name: cpv_division
@@ -69,21 +77,27 @@ models:
       - name: duplicate_rows_dropped
         description: "Extra current DECP rows removed for this natural key; zero for TED."
   - name: int_ted_fr_reconciliation
-    description: "Eligible single-winner French TED notices matched to current DECP by exact buyer and SIREN within plus or minus 120 days; this is a candidate match, not proof of identical contracts."
+    description: "Eligible single-winner French TED notices matched by exact buyer SIRET/current version first, then buyer SIREN/any version, with equal supplier SIREN within 120 days. Remaining misses reflect the DECP single-CPV scope filter and DECP coverage gaps; candidates do not prove identical contracts."
     columns:
       - name: publication_number
         description: "Eligible French TED publication number."
       - name: matched
-        description: "Whether any eligible current DECP line matched."
+        description: "True when match_level differs from no_match."
+      - name: match_level
+        description: "siret_current for the strict rule, siren_any_version for fallback, no_match otherwise."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [siret_current, siren_any_version, no_match]
       - name: matched_award_line_id
-        description: "Lexically smallest matching DECP award line hash, otherwise null."
+        description: "Lexically smallest DECP hash within the strongest match level, otherwise null."
       - name: days_diff
         description: "Signed DECP notification date minus TED publication date in days for the selected match, otherwise null."
   - name: dim_supplier
-    description: "One current canonical record per non-null deterministic supplier identity; observed attributes are chosen by frequency."
+    description: "One canonical record per resolved supplier key; names and mentions aggregate across merged keys and the survivor retains its deterministic method."
     columns:
       - name: supplier_key
-        description: "Non-null deterministic supplier key across all source mentions."
+        description: "Non-null resolved survivor key across all source mentions."
         data_tests: [unique, not_null]
       - name: supplier_name
         description: "Most frequent non-null reported name across all mentions; lexical minimum breaks ties."
@@ -102,7 +116,13 @@ models:
       - name: name_variant_count
         description: "Distinct normalized non-null reported names after accent, punctuation, whitespace and legal-word normalization."
       - name: is_identified
-        description: "True for SIREN, KBO or VAT matching; no registry or checksum validation is implied."
+        description: "True for a SIREN, KBO or VAT survivor after resolution; no registry or checksum validation is implied."
+      - name: normalized_name
+        description: "Normalized canonical supplier name; may contain personal data."
+      - name: merged_key_count
+        description: "Distinct raw keys represented by this survivor, including the survivor itself."
+      - name: resolution_method
+        description: "manual when any accepted override contributes, otherwise fuzzy_auto when any automatic merge contributes, otherwise the deterministic method."
   - name: dim_buyer
     description: "One row per non-null buyer key; each attribute uses its most frequent non-null value with lexical tie breaking."
     columns:
@@ -174,7 +194,7 @@ models:
       - name: buyer_category
         description: "Upstream French buyer category; null for TED."
       - name: supplier_key
-        description: "Deterministic supplier identity; null when no name or identifier is available."
+        description: "Resolved survivor supplier identity; null when no name or identifier is available."
         data_tests:
           - relationships:
               arguments:
@@ -182,6 +202,8 @@ models:
                 field: supplier_key
               config:
                 where: supplier_key is not null
+      - name: supplier_key_raw
+        description: "Raw deterministic supplier key before fuzzy or manual resolution."
       - name: cpv_code
         description: "Reported DECP full CPV code; TED retains only its first division here."
       - name: cpv_division
@@ -237,7 +259,9 @@ models:
       - name: buyer_category
         description: "Upstream French buyer category; null for TED."
       - name: supplier_key
-        description: "Deterministic supplier identity; null when no name or identifier is available."
+        description: "Resolved survivor supplier identity; null when no name or identifier is available."
+      - name: supplier_key_raw
+        description: "Raw deterministic supplier key before fuzzy or manual resolution."
       - name: cpv_code
         description: "Reported DECP full CPV code; TED retains only its first division here."
       - name: cpv_division
@@ -404,7 +428,7 @@ models:
       - name: comparator
         description: "Threshold comparison, greater than or equal or less than or equal."
       - name: status
-        description: "Pass when the metric meets its threshold, otherwise warn, including missing metrics."
+        description: "Pass when the metric meets its threshold, otherwise warn, including missing metrics; the informational strict reconciliation check always passes."
         data_tests:
           - accepted_values:
               arguments:

@@ -4,8 +4,11 @@ import argparse
 import hashlib
 import json
 import shutil
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
+from urllib.request import urlopen
 
 import duckdb
 
@@ -16,6 +19,31 @@ from procurelens.quality.contracts import literal, load_contract, run_contract
 
 CONTRACT_PATH = Path(__file__).resolve().parents[3] / "contracts" / "decp.yml"
 DEFAULT_CPV = ("48", "72", "79", "92")
+DATASET_URL = "https://www.data.gouv.fr/api/1/datasets/608c055b35eb4e6ee20eb325/"
+Fetch = Callable[[str], dict[str, Any]]
+
+
+def _fetch(url: str) -> dict[str, Any]:
+    with urlopen(url, timeout=30) as response:
+        payload: object = json.load(response)
+    if not isinstance(payload, dict):
+        raise ValueError("DECP dataset response must be an object")
+    return payload
+
+
+def resolve_source(source: str, fetch: Fetch = _fetch) -> tuple[str, str | None]:
+    """Resolve the daily resource without pinning its changing storage path."""
+    if source != "latest":
+        return source, None
+    resources = fetch(DATASET_URL).get("resources", [])
+    if isinstance(resources, list):
+        for resource in resources:
+            if isinstance(resource, dict) and resource.get("title") == "decp.parquet":
+                url = resource.get("url")
+                modified = resource.get("last_modified")
+                if isinstance(url, str) and url:
+                    return url, modified if isinstance(modified, str) else None
+    raise ValueError("DECP dataset has no decp.parquet resource URL")
 
 
 def ingest(
@@ -24,11 +52,14 @@ def ingest(
     load_date: date,
     since: date = date(2024, 1, 1),
     cpv: tuple[str, ...] = DEFAULT_CPV,
+    *,
+    fetch: Fetch = _fetch,
 ) -> int:
     if not cpv or any(
         len(value) != 2 or not value.isascii() or not value.isdigit() for value in cpv
     ):
         raise ValueError("CPV divisions must be comma-separated two-digit codes")
+    source, last_modified = resolve_source(source, fetch)
     day = load_date.isoformat()
     root = Path(out).resolve()
     bronze = root / "bronze" / "decp" / f"load_date={day}"
@@ -79,6 +110,7 @@ def ingest(
                 load_id=load_id,
             )
 
+        report.update(resolved_source=source, last_modified=last_modified)
         for partition in (bronze, quarantine, rejected):
             if partition.exists():
                 shutil.rmtree(partition)

@@ -1,0 +1,255 @@
+version: 2
+unit_tests:
+  - name: supplier_candidates_block_and_rank
+    model: int_supplier_match_candidates
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:FRA:1', supplier_key_method: name, supplier_country: FRA, normalized_name: 'ALPHA TECH'}
+          - {supplier_key: 'FR:1', supplier_key_method: siren, supplier_country: FRA, normalized_name: 'ALPHA TECH'}
+          - {supplier_key: 'BE:1', supplier_key_method: kbo, supplier_country: BEL, normalized_name: 'ALPHA TECH'}
+          - {supplier_key: 'VAT:1', supplier_key_method: vat, supplier_country: UNK, normalized_name: 'ALPHA TECH'}
+          - {supplier_key: 'NAME:UNK:2', supplier_key_method: name, supplier_country: UNK, normalized_name: 'ALPHA TECH'}
+          - {supplier_key: 'NAME:FRA:short', supplier_key_method: name, supplier_country: FRA, normalized_name: ALPH}
+    expect:
+      rows:
+        - {source_key: 'NAME:FRA:1', candidate_key: 'FR:1', score: 1.0, rank: 1}
+        - {source_key: 'NAME:FRA:1', candidate_key: 'VAT:1', score: 1.0, rank: 2}
+        - {source_key: 'NAME:FRA:1', candidate_key: 'NAME:UNK:2', score: 1.0, rank: 3}
+        - {source_key: 'NAME:UNK:2', candidate_key: 'BE:1', score: 1.0, rank: 1}
+        - {source_key: 'NAME:UNK:2', candidate_key: 'FR:1', score: 1.0, rank: 2}
+        - {source_key: 'NAME:UNK:2', candidate_key: 'VAT:1', score: 1.0, rank: 3}
+        - {source_key: 'NAME:UNK:2', candidate_key: 'NAME:FRA:1', score: 1.0, rank: 4}
+  - name: supplier_candidates_keep_identified_runner_up_beyond_top_three
+    model: int_supplier_match_candidates
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:FRA:1', supplier_key_method: name, supplier_country: FRA, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:FRA:2', supplier_key_method: name, supplier_country: FRA, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:UNK:1', supplier_key_method: name, supplier_country: UNK, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'FR:1', supplier_key_method: siren, supplier_country: FRA, normalized_name: 'SYNTHETIC SERVICE'}
+          - {supplier_key: 'VAT:1', supplier_key_method: vat, supplier_country: UNK, normalized_name: 'SYNTHETIC SERVICE'}
+    expect:
+      rows:
+        - {source_key: 'NAME:FRA:1', candidate_key: 'NAME:FRA:2', rank: 1}
+        - {source_key: 'NAME:FRA:1', candidate_key: 'NAME:UNK:1', rank: 2}
+        - {source_key: 'NAME:FRA:1', candidate_key: 'FR:1', rank: 3}
+        - {source_key: 'NAME:FRA:1', candidate_key: 'VAT:1', rank: 4}
+        - {source_key: 'NAME:FRA:2', candidate_key: 'NAME:FRA:1', rank: 1}
+        - {source_key: 'NAME:FRA:2', candidate_key: 'NAME:UNK:1', rank: 2}
+        - {source_key: 'NAME:FRA:2', candidate_key: 'FR:1', rank: 3}
+        - {source_key: 'NAME:FRA:2', candidate_key: 'VAT:1', rank: 4}
+        - {source_key: 'NAME:UNK:1', candidate_key: 'NAME:FRA:1', rank: 1}
+        - {source_key: 'NAME:UNK:1', candidate_key: 'NAME:FRA:2', rank: 2}
+        - {source_key: 'NAME:UNK:1', candidate_key: 'FR:1', rank: 3}
+        - {source_key: 'NAME:UNK:1', candidate_key: 'VAT:1', rank: 4}
+  - name: supplier_decisions_respect_thresholds_and_overrides
+    model: int_supplier_matches
+    overrides:
+      vars:
+        match_auto_threshold: 0.97
+        match_review_threshold: 0.90
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:auto', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:review', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:boundary', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:low', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:empty', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:name_target', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:accept', supplier_key_method: name, normalized_name: 'AB CD'}
+          - {supplier_key: 'NAME:reject', supplier_key_method: name, normalized_name: 'AB CD'}
+          - {supplier_key: 'FR:1', supplier_key_method: siren}
+      - input: ref('int_supplier_match_candidates')
+        rows:
+          - {source_key: 'NAME:auto', candidate_key: 'FR:1', candidate_method: siren, score: 0.97, rank: 1}
+          - {source_key: 'NAME:auto', candidate_key: 'FR:2', candidate_method: siren, score: 0.95, rank: 2}
+          - {source_key: 'NAME:review', candidate_key: 'FR:1', candidate_method: siren, score: 0.969, rank: 1}
+          - {source_key: 'NAME:boundary', candidate_key: 'FR:1', candidate_method: siren, score: 0.90, rank: 1}
+          - {source_key: 'NAME:low', candidate_key: 'FR:1', candidate_method: siren, score: 0.899, rank: 1}
+          - {source_key: 'NAME:name_target', candidate_key: 'NAME:empty', candidate_method: name, score: 1.0, rank: 1}
+          - {source_key: 'NAME:accept', candidate_key: 'FR:2', candidate_method: siren, score: 0.82, rank: 1}
+          - {source_key: 'NAME:reject', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+      - input: ref('supplier_match_overrides')
+        rows:
+          - {source_key: 'NAME:accept', target_key: 'FR:1', decision: accept}
+          - {source_key: 'NAME:reject', target_key: 'FR:1', decision: reject}
+    expect:
+      rows:
+        - {source_key: 'NAME:auto', decision: auto_merge, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:review', decision: review, review_reason: score_band, resolved_key: 'NAME:review'}
+        - {source_key: 'NAME:boundary', decision: review, review_reason: score_band, resolved_key: 'NAME:boundary'}
+        - {source_key: 'NAME:low', decision: no_match, review_reason: null, resolved_key: 'NAME:low'}
+        - {source_key: 'NAME:empty', decision: no_match, review_reason: null, resolved_key: 'NAME:empty'}
+        - {source_key: 'NAME:name_target', decision: review, review_reason: name_only_candidate, resolved_key: 'NAME:name_target'}
+        - {source_key: 'NAME:accept', decision: manual_accept, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:reject', decision: manual_reject, review_reason: null, resolved_key: 'NAME:reject'}
+  - name: supplier_decisions_require_identified_margin
+    model: int_supplier_matches
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:tie', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:near', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:margin', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:single', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:hidden', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+      - input: ref('int_supplier_match_candidates')
+        rows:
+          - {source_key: 'NAME:tie', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:tie', candidate_key: 'BE:1', candidate_method: kbo, score: 1.0, rank: 2}
+          - {source_key: 'NAME:near', candidate_key: 'FR:1', candidate_method: siren, score: 0.99, rank: 1}
+          - {source_key: 'NAME:near', candidate_key: 'VAT:1', candidate_method: vat, score: 0.971, rank: 2}
+          - {source_key: 'NAME:margin', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:margin', candidate_key: 'NAME:other', candidate_method: name, score: 0.999, rank: 2}
+          - {source_key: 'NAME:margin', candidate_key: 'BE:1', candidate_method: kbo, score: 0.98, rank: 3}
+          - {source_key: 'NAME:single', candidate_key: 'FR:1', candidate_method: siren, score: 0.97, rank: 1}
+          - {source_key: 'NAME:single', candidate_key: 'NAME:other', candidate_method: name, score: 0.969, rank: 2}
+          - {source_key: 'NAME:hidden', candidate_key: 'FR:1', candidate_method: siren, score: 0.99, rank: 1}
+          - {source_key: 'NAME:hidden', candidate_key: 'NAME:other1', candidate_method: name, score: 0.989, rank: 2}
+          - {source_key: 'NAME:hidden', candidate_key: 'NAME:other2', candidate_method: name, score: 0.988, rank: 3}
+          - {source_key: 'NAME:hidden', candidate_key: 'BE:1', candidate_method: kbo, score: 0.985, rank: 4}
+      - input: ref('supplier_match_overrides')
+        rows: []
+    expect:
+      rows:
+        - {source_key: 'NAME:tie', decision: review, review_reason: ambiguous_identified_candidates, resolved_key: 'NAME:tie'}
+        - {source_key: 'NAME:near', decision: review, review_reason: ambiguous_identified_candidates, resolved_key: 'NAME:near'}
+        - {source_key: 'NAME:margin', decision: auto_merge, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:single', decision: auto_merge, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:hidden', decision: review, review_reason: ambiguous_identified_candidates, resolved_key: 'NAME:hidden'}
+  - name: supplier_decisions_review_short_names_at_boundaries
+    model: int_supplier_matches
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:five', supplier_key_method: name, normalized_name: 'AB CD'}
+          - {supplier_key: 'NAME:seven', supplier_key_method: name, normalized_name: 'ABCDEFG'}
+          - {supplier_key: 'NAME:six_multi', supplier_key_method: name, normalized_name: 'ABC DE'}
+          - {supplier_key: 'NAME:eight', supplier_key_method: name, normalized_name: 'ABCDEFGH'}
+          - {supplier_key: 'NAME:UNK:short', supplier_key_method: name, normalized_name: 'AB CD'}
+      - input: ref('int_supplier_match_candidates')
+        rows:
+          - {source_key: 'NAME:five', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:seven', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:six_multi', candidate_key: 'FR:1', candidate_method: siren, score: 0.97, rank: 1}
+          - {source_key: 'NAME:eight', candidate_key: 'FR:1', candidate_method: siren, score: 0.97, rank: 1}
+          - {source_key: 'NAME:UNK:short', candidate_key: 'NAME:FRA:short', candidate_method: name, source_name: 'AB CD', candidate_name: 'AB CD', score: 1.0, rank: 1}
+      - input: ref('supplier_match_overrides')
+        rows: []
+    expect:
+      rows:
+        - {source_key: 'NAME:five', decision: review, review_reason: short_name, resolved_key: 'NAME:five'}
+        - {source_key: 'NAME:seven', decision: review, review_reason: short_name, resolved_key: 'NAME:seven'}
+        - {source_key: 'NAME:six_multi', decision: auto_merge, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:eight', decision: auto_merge, review_reason: null, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:UNK:short', decision: review, review_reason: short_name, resolved_key: 'NAME:UNK:short'}
+  - name: supplier_decisions_merge_only_exact_unknown_country_duplicates
+    model: int_supplier_matches
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:UNK:duplicate', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:FRA:duplicate', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:UNK:a', supplier_key_method: name, normalized_name: 'FICTIONAL SYSTEMS'}
+          - {supplier_key: 'NAME:UNK:b', supplier_key_method: name, normalized_name: 'FICTIONAL SYSTEMS'}
+          - {supplier_key: 'NAME:FRA:known', supplier_key_method: name, normalized_name: 'EXAMPLE CONSULTING'}
+          - {supplier_key: 'NAME:BEL:known', supplier_key_method: name, normalized_name: 'EXAMPLE CONSULTING'}
+          - {supplier_key: 'NAME:UNK:fuzzy', supplier_key_method: name, normalized_name: 'ILLUSTRATIVE SYSTEMS'}
+      - input: ref('int_supplier_match_candidates')
+        rows:
+          - {source_key: 'NAME:UNK:duplicate', candidate_key: 'NAME:FRA:duplicate', candidate_method: name, source_name: 'SYNTHETIC SERVICES', candidate_name: 'SYNTHETIC SERVICES', score: 1.0, rank: 1}
+          - {source_key: 'NAME:FRA:duplicate', candidate_key: 'NAME:UNK:duplicate', candidate_method: name, source_name: 'SYNTHETIC SERVICES', candidate_name: 'SYNTHETIC SERVICES', score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:a', candidate_key: 'NAME:UNK:b', candidate_method: name, source_name: 'FICTIONAL SYSTEMS', candidate_name: 'FICTIONAL SYSTEMS', score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:b', candidate_key: 'NAME:UNK:a', candidate_method: name, source_name: 'FICTIONAL SYSTEMS', candidate_name: 'FICTIONAL SYSTEMS', score: 1.0, rank: 1}
+          - {source_key: 'NAME:FRA:known', candidate_key: 'NAME:BEL:known', candidate_method: name, source_name: 'EXAMPLE CONSULTING', candidate_name: 'EXAMPLE CONSULTING', score: 1.0, rank: 1}
+          - {source_key: 'NAME:BEL:known', candidate_key: 'NAME:FRA:known', candidate_method: name, source_name: 'EXAMPLE CONSULTING', candidate_name: 'EXAMPLE CONSULTING', score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:fuzzy', candidate_key: 'NAME:FRA:other', candidate_method: name, source_name: 'ILLUSTRATIVE SYSTEMS', candidate_name: 'ILLUSTRATIVE SYSTEM', score: 0.99, rank: 1}
+      - input: ref('supplier_match_overrides')
+        rows: []
+    expect:
+      rows:
+        - {source_key: 'NAME:UNK:duplicate', decision: auto_merge_exact_name, review_reason: null, resolved_key: 'NAME:FRA:duplicate'}
+        - {source_key: 'NAME:FRA:duplicate', decision: auto_merge_exact_name, review_reason: null, resolved_key: 'NAME:FRA:duplicate'}
+        - {source_key: 'NAME:UNK:a', decision: auto_merge_exact_name, review_reason: null, resolved_key: 'NAME:UNK:a'}
+        - {source_key: 'NAME:UNK:b', decision: auto_merge_exact_name, review_reason: null, resolved_key: 'NAME:UNK:a'}
+        - {source_key: 'NAME:FRA:known', decision: review, review_reason: name_only_candidate, resolved_key: 'NAME:FRA:known'}
+        - {source_key: 'NAME:BEL:known', decision: review, review_reason: name_only_candidate, resolved_key: 'NAME:BEL:known'}
+        - {source_key: 'NAME:UNK:fuzzy', decision: review, review_reason: name_only_candidate, resolved_key: 'NAME:UNK:fuzzy'}
+  - name: supplier_exact_duplicates_resolve_to_final_identified_survivor
+    model: int_supplier_matches
+    given:
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'NAME:UNK:duplicate', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:FRA:duplicate', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:FRA:manual', supplier_key_method: name, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'FR:1', supplier_key_method: siren, normalized_name: 'SYNTHETIC SERVICES'}
+          - {supplier_key: 'NAME:UNK:auto', supplier_key_method: name, normalized_name: 'SYNTHETIC AUTOMATION'}
+          - {supplier_key: 'NAME:FRA:auto', supplier_key_method: name, normalized_name: 'SYNTHETIC AUTOMATION'}
+          - {supplier_key: 'FR:2', supplier_key_method: siren, normalized_name: 'SYNTHETIC AUTOMATION'}
+      - input: ref('int_supplier_match_candidates')
+        rows:
+          - {source_key: 'NAME:UNK:duplicate', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:duplicate', candidate_key: 'NAME:FRA:duplicate', candidate_method: name, source_name: 'SYNTHETIC SERVICES', candidate_name: 'SYNTHETIC SERVICES', score: 1.0, rank: 2}
+          - {source_key: 'NAME:FRA:manual', candidate_key: 'FR:1', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:auto', candidate_key: 'FR:2', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:UNK:auto', candidate_key: 'NAME:FRA:auto', candidate_method: name, source_name: 'SYNTHETIC AUTOMATION', candidate_name: 'SYNTHETIC AUTOMATION', score: 1.0, rank: 2}
+          - {source_key: 'NAME:FRA:auto', candidate_key: 'FR:2', candidate_method: siren, score: 1.0, rank: 1}
+          - {source_key: 'NAME:FRA:auto', candidate_key: 'NAME:UNK:auto', candidate_method: name, source_name: 'SYNTHETIC AUTOMATION', candidate_name: 'SYNTHETIC AUTOMATION', score: 1.0, rank: 2}
+      - input: ref('supplier_match_overrides')
+        rows:
+          - {source_key: 'NAME:FRA:duplicate', target_key: 'NAME:FRA:manual', decision: accept}
+    expect:
+      rows:
+        - {source_key: 'NAME:UNK:duplicate', candidate_key: 'NAME:FRA:duplicate', decision: auto_merge_exact_name, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:FRA:duplicate', candidate_key: 'NAME:FRA:manual', decision: manual_accept, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:FRA:manual', candidate_key: 'FR:1', decision: auto_merge, resolved_key: 'FR:1'}
+        - {source_key: 'NAME:UNK:auto', candidate_key: 'NAME:FRA:auto', decision: auto_merge_exact_name, resolved_key: 'FR:2'}
+        - {source_key: 'NAME:FRA:auto', candidate_key: 'FR:2', decision: auto_merge, resolved_key: 'FR:2'}
+  - name: supplier_dimension_aggregates_merged_mentions_and_keeps_survivor_method
+    model: dim_supplier
+    given:
+      - input: ref('int_supplier_mentions')
+        rows:
+          - {source_system: ted, source_record_id: a, supplier_key: 'FR:1', resolved_supplier_key: 'FR:1', supplier_key_method: siren, raw_supplier_name: 'ALPHA TECH', supplier_country: FRA, resolution_method: siren}
+          - {source_system: ted, source_record_id: b, supplier_key: 'NAME:1', resolved_supplier_key: 'FR:1', supplier_key_method: name, raw_supplier_name: 'ALPHA TECH SAS', supplier_country: FRA, resolution_method: fuzzy_auto}
+          - {source_system: ted, source_record_id: c, supplier_key: 'NAME:1', resolved_supplier_key: 'FR:1', supplier_key_method: name, raw_supplier_name: 'ALPHA TECH SAS', supplier_country: FRA, resolution_method: fuzzy_auto}
+      - input: ref('int_supplier_keys')
+        rows:
+          - {supplier_key: 'FR:1', supplier_key_method: siren}
+      - input: ref('stg_decp__award_lines')
+        rows: []
+      - input: ref('int_award_lines')
+        rows:
+          - {supplier_key: 'FR:1', award_date: '2025-01-01', is_primary_source: true}
+          - {supplier_key: 'FR:1', award_date: '2024-01-01', is_primary_source: false}
+    expect:
+      rows:
+        - {supplier_key: 'FR:1', supplier_key_method: siren, supplier_name: 'ALPHA TECH SAS', normalized_name: 'ALPHA TECH', mention_count: 3, name_variant_count: 1, merged_key_count: 2, resolution_method: fuzzy_auto, is_identified: true, first_award_date: '2025-01-01'}
+  - name: ted_reconciliation_prefers_strict_then_legal_unit_history
+    model: int_ted_fr_reconciliation
+    given:
+      - input: ref('stg_ted__notices')
+        rows:
+          - {publication_number: strict, publication_date: '2025-01-01', buyer_identifier: '11111111100001', buyer_country: FRA}
+          - {publication_number: fallback, publication_date: '2025-01-01', buyer_identifier: '22222222200001', buyer_country: FRA}
+          - {publication_number: absent, publication_date: '2025-01-01', buyer_identifier: '33333333300001', buyer_country: FRA}
+      - input: ref('stg_ted__winners')
+        rows:
+          - {publication_number: strict, pairing_status: single, winner_siren: '999999999'}
+          - {publication_number: fallback, pairing_status: single, winner_siren: '999999999'}
+          - {publication_number: absent, pairing_status: single, winner_siren: '999999999'}
+      - input: ref('stg_decp__award_lines')
+        rows:
+          - {award_line_id: a_history, buyer_id: '11111111100002', supplier_siren: '999999999', is_current_version: false, notification_date: '2025-01-01'}
+          - {award_line_id: z_current, buyer_id: '11111111100001', supplier_siren: '999999999', is_current_version: true, notification_date: '2025-01-01'}
+          - {award_line_id: fallback_history, buyer_id: '22222222200002', supplier_siren: '999999999', is_current_version: false, notification_date: '2025-01-02'}
+          - {award_line_id: outside_window, buyer_id: '33333333300001', supplier_siren: '999999999', is_current_version: true, notification_date: '2024-09-02'}
+    expect:
+      rows:
+        - {publication_number: strict, matched: true, match_level: siret_current, matched_award_line_id: z_current, days_diff: 0}
+        - {publication_number: fallback, matched: true, match_level: siren_any_version, matched_award_line_id: fallback_history, days_diff: 1}
+        - {publication_number: absent, matched: false, match_level: no_match, matched_award_line_id: null, days_diff: null}

@@ -8,7 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from procurelens.ingestion.decp import CONTRACT_PATH, ingest
+from procurelens.ingestion.decp import CONTRACT_PATH, DATASET_URL, ingest, resolve_source
 from procurelens.privacy import make_fixture
 from procurelens.quality.contracts import literal, load_contract, run_contract
 
@@ -215,3 +215,37 @@ def test_rerun_clears_stale_quarantine_and_bronze(tmp_path: Path) -> None:
     assert not bronze(tmp_path).exists()
     assert ingest(str(FIXTURE), tmp_path, DAY) == 0
     assert not (tmp_path / "quarantine" / "decp" / DAY.isoformat()).exists()
+
+
+def test_latest_source_resolution_and_provenance(tmp_path: Path) -> None:
+    calls = []
+
+    def fetch(url: str) -> dict:
+        calls.append(url)
+        return {"resources": [
+            {"title": "decp.csv", "url": "https://example.invalid/ignored.csv"},
+            {"title": "decp.parquet", "url": str(FIXTURE),
+             "last_modified": "2026-11-20T01:02:03Z"},
+        ]}
+
+    assert ingest("latest", tmp_path, DAY, fetch=fetch) == 0
+    assert calls == [DATASET_URL]
+    assert report(tmp_path)["resolved_source"] == str(FIXTURE)
+    assert report(tmp_path)["last_modified"] == "2026-11-20T01:02:03Z"
+    assert report(tmp_path)["bronze_rows"] == 500
+
+
+def test_explicit_sources_do_not_fetch() -> None:
+    def fetch(url: str) -> dict:
+        raise AssertionError(f"Unexpected API request: {url}")
+
+    for source in (str(FIXTURE), "https://example.invalid/decp.parquet"):
+        assert resolve_source(source, fetch) == (source, None)
+
+
+@pytest.mark.parametrize("payload", [{}, {"resources": []}, {"resources": [
+    {"title": "decp.parquet", "url": None},
+]}])
+def test_latest_missing_resource_fails(payload: dict) -> None:
+    with pytest.raises(ValueError, match="no decp.parquet"):
+        resolve_source("latest", lambda _: payload)

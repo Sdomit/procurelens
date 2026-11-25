@@ -22,10 +22,18 @@ with decp as (
     left join notice_pairing p using (publication_number)
 ), suppliers as (
     select count(*) as mention_count,
-        sum(case when supplier_key_method in ('siren', 'kbo', 'vat') then 1 else 0 end) as identified
+        sum(case when resolved_supplier_key like 'FR:%' or resolved_supplier_key like 'BE:%'
+            or resolved_supplier_key like 'VAT:%' then 1 else 0 end) as identified
     from {{ ref('int_supplier_mentions') }}
+), fuzzy as (
+    select count(*) as name_key_count,
+        count(*) filter (where decision in ('auto_merge', 'auto_merge_exact_name')) as auto_merged,
+        count(*) filter (where decision = 'auto_merge_exact_name') as exact_name_merged,
+        count(*) filter (where decision = 'review') as review_count
+    from {{ ref('int_supplier_matches') }}
 ), reconciliation as (
-    select count(*) as eligible_count, sum(case when matched then 1 else 0 end) as matched_count
+    select count(*) as eligible_count, sum(case when matched then 1 else 0 end) as matched_count,
+        count(*) filter (where match_level = 'siret_current') as strict_count
     from {{ ref('int_ted_fr_reconciliation') }}
 ), metrics as (
     select 'decp_current_rows' as check_name, 'decp' as source_system,
@@ -66,8 +74,25 @@ with decp as (
     union all
     select 'ted_fr_recon_match_pct', 'ted', 100.0 * matched_count / nullif(eligible_count, 0),
         50, '>=', eligible_count,
-        'Eligible French TED notices matched within 120 days; require at least 50 percent.'
+        'Buyer SIRET/current or SIREN/any-version and supplier SIREN within 120 days; require 50 percent. Remaining misses reflect the DECP single-CPV scope filter and DECP coverage gaps.'
     from reconciliation
+    union all
+    select 'ted_fr_recon_strict_match_pct', 'ted',
+        100.0 * strict_count / nullif(eligible_count, 0), 0, '>=', eligible_count,
+        'Informational current DECP buyer SIRET and supplier SIREN within 120 days; threshold 0, always pass. Remaining misses reflect the DECP single-CPV scope filter and DECP coverage gaps.'
+    from reconciliation
+    union all
+    select 'supplier_fuzzy_auto_merged', 'all', cast(auto_merged as double), 0, '>=',
+        name_key_count, 'Name-only keys automatically merged by identified or exact-name rules; threshold 0.'
+    from fuzzy
+    union all
+    select 'supplier_auto_merge_exact_name', 'all', cast(exact_name_merged as double), 0, '>=',
+        name_key_count, 'Exact normalized-name decisions involving unknown-country name keys; threshold 0.'
+    from fuzzy
+    union all
+    select 'supplier_review_queue_size', 'all', cast(review_count as double), 2000, '<=',
+        name_key_count, 'Name-only keys awaiting review; require at most 2000.'
+    from fuzzy
     union all
     select 'freshness_days_decp', 'decp', cast(freshness_days as double), 90, '<=', row_count,
         'Days since latest current DECP notification, not load date; require at most 90 days.' from decp
@@ -76,7 +101,8 @@ with decp as (
         'Days since latest TED publication, not load date; require at most 30 days.' from ted
 )
 select check_name, source_system, metric_value, threshold, comparator,
-    case when (comparator = '>=' and metric_value >= threshold)
+    case when check_name = 'ted_fr_recon_strict_match_pct' then 'pass'
+        when (comparator = '>=' and metric_value >= threshold)
         or (comparator = '<=' and metric_value <= threshold) then 'pass' else 'warn' end as status,
     description, award_count,
     cast(case when metric_value is not null then 100 else 0 end as double) as metric_coverage_pct,

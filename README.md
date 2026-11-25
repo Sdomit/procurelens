@@ -41,6 +41,20 @@ Omit --fixture from the TED command to query the API in calendar-month windows. 
 bronze directory or database, set PROCURELENS_DATA and PROCURELENS_DB to absolute paths
 before running dbt. Skip the dbt integration test with python -m pytest -q -m "not dbt".
 
+Resolve the current daily DECP resource and, after building dbt, sample supplier pairs for review:
+
+```powershell
+python -m procurelens.ingestion.decp --source latest --out data --load-date 2026-11-20
+python -m procurelens.resolution.evaluate sample --db data/procurelens.duckdb --out data/labels/supplier_pairs.csv --n 200 --seed 42
+python -m procurelens.resolution.evaluate score --labels data/labels/supplier_pairs.csv --out docs/eval/supplier_matching_metrics.json
+```
+
+Fill `label` with `match`, `non_match` or `unsure` and record `labeller`. Label CSVs contain
+names and stay in gitignored `data/labels/`; metrics JSON contains only counts and metrics.
+Recall is relative to labelled matches in the stratified sample, not all true supplier pairs.
+Review proposals in `mart_supplier_review_queue`; paste reviewed seed lines into
+`dbt/seeds/supplier_match_overrides.csv`, fill the review metadata, and rebuild dbt.
+
 The committed DECP fixture masks supplier and buyer names because sole traders can be natural persons.
 The TED fixture contains synthetic companies and identifiers.
 Regenerate the DECP fixture from a local sample with:

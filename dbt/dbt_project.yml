@@ -12,6 +12,8 @@ vars:
   cpv_divisions: ['48', '72', '79', '92']
   # ponytail: fixed ceiling; per-division robust z-score if review shows false positives
   value_outlier_eur: 100000000
+  match_auto_threshold: 0.97
+  match_review_threshold: 0.90
 models:
   procurelens:
     +persist_docs: {relation: true, columns: true}
@@ -25,6 +27,14 @@ models:
       +materialized: table
 seeds:
   procurelens:
+    supplier_match_overrides:
+      +column_types:
+        source_key: varchar
+        target_key: varchar
+        decision: varchar
+        reviewer: varchar
+        reviewed_on: varchar
+        note: varchar
     cpv_divisions:
       +column_types:
         division: varchar

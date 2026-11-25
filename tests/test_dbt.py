@@ -116,6 +116,10 @@ def test_dbt_build_latest_bronze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
             "ted_no_winner_pct",
             "supplier_identified_pct",
             "ted_fr_recon_match_pct",
+            "ted_fr_recon_strict_match_pct",
+            "supplier_fuzzy_auto_merged",
+            "supplier_auto_merge_exact_name",
+            "supplier_review_queue_size",
             "freshness_days_decp",
             "freshness_days_ted",
         } <= checks
@@ -123,6 +127,24 @@ def test_dbt_build_latest_bronze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
             "SELECT count(*) = count(DISTINCT supplier_key) "
             "AND count(*) = count(supplier_key) FROM dim_supplier"
         ).fetchone() == (True,)
+        assert connection.execute(
+            "SELECT count(*) FROM information_schema.tables "
+            "WHERE table_name = 'mart_supplier_review_queue'"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM int_supplier_matches WHERE decision NOT IN "
+            "('auto_merge', 'auto_merge_exact_name', 'manual_accept', 'manual_reject', "
+            "'review', 'no_match') "
+            "OR decision IS NULL"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) = count(DISTINCT source_key) FROM int_supplier_matches"
+        ).fetchone() == (True,)
+        assert connection.execute(
+            "SELECT count(*) FROM fct_award_line f LEFT JOIN dim_supplier d "
+            "ON f.supplier_key = d.supplier_key "
+            "WHERE f.supplier_key IS NOT NULL AND d.supplier_key IS NULL"
+        ).fetchone() == (0,)
         assert connection.execute(
             "SELECT count(*) FROM int_supplier_mentions "
             "WHERE source_system = 'ted' AND supplier_key_method IN ('kbo', 'name')"
