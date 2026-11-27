@@ -365,7 +365,15 @@ PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
   target compiles (`dbt compile --no-populate-cache`, separate `.venv-dbx`: dbt-databricks 1.13.1 conflicts with
   dbt-duckdb pins); 81 compiled files parse with sqlglot `databricks` dialect. **Not yet run on a workspace.**
 
-**Phase 4b, next**: user creates Free Edition workspace + runs `00_egress_check.py`; then bundle deploy/run and fix
+### Phase 4b: Databricks Free Edition deploy (2026-11-27)
+- Workspace dbc-ce6ea394-bda4 (Free Edition), CLI v1.28.0 OAuth profile DEFAULT, Serverless Starter Warehouse 95cb8d62696dc541.
+- Free Edition cannot create catalogs via CLI (no metastore storage root): catalog default -> `workspace`.
+- Bundle fixes: pipeline key `bronze` clashed with schema `bronze` -> `bronze_pipeline`; dev `mode: development` prefixed schemas `dev_<user>_*` (empty `name_prefix` preset ignored) -> dev target is plain.
+- Bug: supplier mask on silver made dbt read `***` (0 match candidates). Masks now gold-only; stale silver masks dropped with ALTER ... DROP MASK (dbt rebuilds keep masks); masked snapshot dropped and rebuilt.
+- Result: `procurelens_daily` (Lakeflow bronze + dbt build) SUCCESS. Every table row count equals DuckDB; 0 quarantined rows; scorecard 16/16 equal (freshness differs only by elapsed days); dim_date +2 days; snap_supplier fresh (no history). Python UDF and column masks both work on Free Edition.
+- `00_egress_check.py` not run (ingestion stays at the edge regardless).
+
+**Phase 5, next**: Power BI + Streamlit over gold.
 runtime gaps (function existence, mask, dbt_task profile).
 
 ## 14. Next actions

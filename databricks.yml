@@ -3,7 +3,7 @@ bundle:
 
 variables:
   catalog:
-    default: procurelens
+    default: workspace
   warehouse_id:
     description: SQL warehouse used by the dbt task.
 
@@ -42,7 +42,7 @@ resources:
       schema_name: ${resources.schemas.raw.name}
       volume_type: MANAGED
   pipelines:
-    bronze:
+    bronze_pipeline:
       name: procurelens_bronze
       serverless: true
       catalog: ${var.catalog}
@@ -65,7 +65,7 @@ resources:
       tasks:
         - task_key: bronze
           pipeline_task:
-            pipeline_id: ${resources.pipelines.bronze.id}
+            pipeline_id: ${resources.pipelines.bronze_pipeline.id}
             full_refresh: false
         - task_key: dbt
           depends_on:
@@ -88,7 +88,6 @@ resources:
 
 targets:
   dev:
-    mode: development
     default: true
   prod:
     mode: production

@@ -11,7 +11,6 @@ models:
         description: "Trimmed reported supplier identifier, null when blank."
       - name: raw_supplier_name
         databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
-        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Trimmed reported name; may contain personal data."
       - name: supplier_country
         description: "Reported ISO3 country or FRA for a DECP SIRET; null when unknown."
@@ -21,7 +20,6 @@ models:
         description: "Deterministic siren, kbo, vat, name or unidentified classification."
       - name: normalized_name
         databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
-        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Normalized reported name or identifier fallback; may contain personal data."
   - name: int_supplier_keys
     description: "One unresolved supplier key with its most frequent normalized name and country; lexical order breaks ties."
@@ -35,7 +33,6 @@ models:
         description: "Representative ISO3 supplier country, UNK when missing."
       - name: normalized_name
         databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
-        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Most frequent normalized name or identifier fallback per key; may contain personal data."
       - name: mention_count
         description: "All source mentions of this raw key, including historical DECP modifications."
@@ -48,11 +45,9 @@ models:
         description: "Different identified or name-only raw key in the same name and country block."
       - name: source_name
         databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
-        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Normalized source name; may contain personal data."
       - name: candidate_name
         databricks_tags: "{{ {'pii': 'personal_name'} if target.type == 'databricks' else {} }}"
-        column_mask: "{{ {'function': target.catalog ~ '.' ~ target.schema ~ '.mask_supplier_name'} if target.type == 'databricks' else {} }}"
         description: "Normalized candidate name; may contain personal data."
       - name: candidate_method
         description: "Candidate deterministic method: siren, kbo, vat or name."
