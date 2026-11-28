@@ -1,0 +1,113 @@
+table dim_supplier
+	lineageTag: 98d46e37-4c7a-416c-9f9f-5f88b6853542
+
+	column supplier_key
+		dataType: string
+		sourceColumn: supplier_key
+		summarizeBy: none
+		lineageTag: 66b16d69-55ad-4a3b-8e3c-5cfeb30c7657
+
+	column supplier_name
+		dataType: string
+		sourceColumn: supplier_name
+		summarizeBy: none
+		lineageTag: 835ace2e-8e13-433c-bd94-c9ba99e5a75c
+		isHidden
+
+	column supplier_country
+		dataType: string
+		sourceColumn: supplier_country
+		summarizeBy: none
+		lineageTag: f1d7fc5b-cb2f-41ae-b384-68483dbf6412
+
+	column supplier_key_method
+		dataType: string
+		sourceColumn: supplier_key_method
+		summarizeBy: none
+		lineageTag: a30979aa-6646-447f-8de8-2bcd97b68130
+
+	column sme_category
+		dataType: string
+		sourceColumn: sme_category
+		summarizeBy: none
+		lineageTag: 7c93db8a-358f-48df-880d-d3a7fffa89b0
+
+	column naf_code
+		dataType: string
+		sourceColumn: naf_code
+		summarizeBy: none
+		lineageTag: 4dc9d80d-24c4-404b-a16f-8b1e411eeac4
+
+	column first_award_date
+		dataType: dateTime
+		sourceColumn: first_award_date
+		summarizeBy: none
+		lineageTag: 6d142395-abc7-42d8-a391-222c24cfbdef
+		formatString: yyyy-MM-dd
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mention_count
+		dataType: int64
+		sourceColumn: mention_count
+		summarizeBy: none
+		lineageTag: 28069d4d-9585-462f-b152-4afa1de6211a
+		formatString: #,0
+
+	column name_variant_count
+		dataType: int64
+		sourceColumn: name_variant_count
+		summarizeBy: none
+		lineageTag: 68105009-a978-45b6-ac1e-cda24d871bb5
+		formatString: #,0
+
+	column is_identified
+		dataType: boolean
+		sourceColumn: is_identified
+		summarizeBy: none
+		lineageTag: 57400740-d3bc-423f-a470-2283c3015e0d
+
+	column normalized_name
+		dataType: string
+		sourceColumn: normalized_name
+		summarizeBy: none
+		lineageTag: 32589035-1626-45c9-b3d1-6c2eb7bfd4eb
+		isHidden
+
+	column merged_key_count
+		dataType: int64
+		sourceColumn: merged_key_count
+		summarizeBy: none
+		lineageTag: edcf499d-5613-48fc-a255-e703e8482b7e
+		formatString: #,0
+
+	column resolution_method
+		dataType: string
+		sourceColumn: resolution_method
+		summarizeBy: none
+		lineageTag: 5febbad5-8dc4-4149-b37a-a005d89e6cfe
+
+	partition dim_supplier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\dim_supplier.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"supplier_key", type text},
+				        {"supplier_name", type text},
+				        {"supplier_country", type text},
+				        {"supplier_key_method", type text},
+				        {"sme_category", type text},
+				        {"naf_code", type text},
+				        {"first_award_date", type date},
+				        {"mention_count", Int64.Type},
+				        {"name_variant_count", Int64.Type},
+				        {"is_identified", type logical},
+				        {"normalized_name", type text},
+				        {"merged_key_count", Int64.Type},
+				        {"resolution_method", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,286 @@
+table fct_award_line
+	lineageTag: 08154634-c2b7-4099-a6dc-732a19795251
+
+	column award_line_id
+		dataType: string
+		sourceColumn: award_line_id
+		summarizeBy: none
+		lineageTag: 73bb6c41-88c2-4e9d-8168-d512699bd223
+
+	column source_system
+		dataType: string
+		sourceColumn: source_system
+		summarizeBy: none
+		lineageTag: 1e4c73d8-66db-4a92-9493-14cb4b1f4c37
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: 5833f7c6-bceb-4ab5-8c1d-eaa7fe1563ab
+
+	column award_date
+		dataType: dateTime
+		sourceColumn: award_date
+		summarizeBy: none
+		lineageTag: 16664ed0-2f30-43fe-8915-73c0c21b510c
+		formatString: yyyy-MM-dd
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column buyer_key
+		dataType: string
+		sourceColumn: buyer_key
+		summarizeBy: none
+		lineageTag: 9fda7788-31bc-47cc-bd37-d87d80864eb7
+
+	column buyer_name
+		dataType: string
+		sourceColumn: buyer_name
+		summarizeBy: none
+		lineageTag: c0e687ec-0dd0-43c6-9c2c-fa2aded8ec6e
+		isHidden
+
+	column buyer_region_code
+		dataType: string
+		sourceColumn: buyer_region_code
+		summarizeBy: none
+		lineageTag: 8c883f37-5837-4860-b459-4dcd073da4d0
+
+	column buyer_region_name
+		dataType: string
+		sourceColumn: buyer_region_name
+		summarizeBy: none
+		lineageTag: dcb7a9d8-b156-4458-b263-18725f937c37
+
+	column buyer_category
+		dataType: string
+		sourceColumn: buyer_category
+		summarizeBy: none
+		lineageTag: 998f562e-2cea-4bb3-9ffa-d35c5c4b324c
+
+	column supplier_key
+		dataType: string
+		sourceColumn: supplier_key
+		summarizeBy: none
+		lineageTag: aed65afe-ec0f-4f82-90b4-7b740caa5d07
+
+	column supplier_key_raw
+		dataType: string
+		sourceColumn: supplier_key_raw
+		summarizeBy: none
+		lineageTag: 305f8016-641e-45b3-8ec0-b7ac96d83c2e
+
+	column cpv_code
+		dataType: string
+		sourceColumn: cpv_code
+		summarizeBy: none
+		lineageTag: 59ac18b8-e480-45bf-a3b6-00c66862f093
+
+	column cpv_division
+		dataType: string
+		sourceColumn: cpv_division
+		summarizeBy: none
+		lineageTag: d938b522-4bda-48dc-8956-a7bfe93b2e7a
+
+	column procedure
+		dataType: string
+		sourceColumn: procedure
+		summarizeBy: none
+		lineageTag: 58d84227-4bc9-4383-be69-442eb9706f80
+
+	column is_framework
+		dataType: boolean
+		sourceColumn: is_framework
+		summarizeBy: none
+		lineageTag: 7ea0e76b-fb48-48e9-a62c-875b78136e91
+
+	column amount_eur
+		dataType: double
+		sourceColumn: amount_eur
+		summarizeBy: none
+		lineageTag: 81245ecd-8c3f-49e5-8242-60eddb29b8ba
+		formatString: #,0
+
+	column amount_eur_raw
+		dataType: double
+		sourceColumn: amount_eur_raw
+		summarizeBy: none
+		lineageTag: 0446c06a-5d42-46d9-a13b-8320c66c30de
+		formatString: #,0
+
+	column bids_received
+		dataType: int64
+		sourceColumn: bids_received
+		summarizeBy: none
+		lineageTag: 894278b2-a530-484b-9ed7-7075beded47e
+		formatString: 0
+
+	column joint_bid_type
+		dataType: string
+		sourceColumn: joint_bid_type
+		summarizeBy: none
+		lineageTag: 1be4db9d-1d06-4b1b-afe5-d72f2cc86729
+
+	column value_status
+		dataType: string
+		sourceColumn: value_status
+		summarizeBy: none
+		lineageTag: 497d9f0d-6d6a-4ba2-a4ef-a8bba3d15087
+
+	column pairing_status
+		dataType: string
+		sourceColumn: pairing_status
+		summarizeBy: none
+		lineageTag: 881772b8-fb97-4448-b291-92711a3d8c51
+
+	column is_primary_source
+		dataType: boolean
+		sourceColumn: is_primary_source
+		summarizeBy: none
+		lineageTag: f7d3844c-5a9c-427f-be5c-f42c7d92faf2
+
+	column duplicate_rows_dropped
+		dataType: int64
+		sourceColumn: duplicate_rows_dropped
+		summarizeBy: none
+		lineageTag: a573ad07-4496-4e78-bcbb-d83d838ed555
+		formatString: #,0
+
+	measure 'Award Lines' =
+			COUNTROWS(fct_award_line)
+		formatString: #,0
+		lineageTag: 9c7b025b-5569-4406-9e3d-6bd0441e6156
+
+	measure 'Valued Award Lines' =
+			COALESCE(
+			    COUNTROWS(
+			        FILTER(fct_award_line,
+			            NOT ISBLANK(fct_award_line[amount_eur])
+			                && fct_award_line[is_framework] == FALSE())
+			    ), 0
+			)
+		formatString: #,0
+		lineageTag: 979b8d59-0ae8-4ba9-8795-c2331c001cdf
+
+	measure 'Total Value EUR' =
+			SUMX(
+			    FILTER(fct_award_line,
+			        NOT ISBLANK(fct_award_line[amount_eur])
+			            && fct_award_line[is_framework] == FALSE()),
+			    fct_award_line[amount_eur]
+			)
+		formatString: #,0
+		lineageTag: 030e40c3-4bc3-40c7-a85e-4625186df064
+
+	measure 'Value Coverage %' =
+			100 * DIVIDE([Valued Award Lines], [Award Lines])
+		formatString: 0.0"%"
+		lineageTag: 5c78b268-7adb-400c-8f39-2fb5a58da334
+
+	measure 'Supplier Coverage %' =
+			100 * DIVIDE(
+			    COALESCE(COUNTROWS(FILTER(fct_award_line,
+			        NOT ISBLANK(fct_award_line[supplier_key]))), 0),
+			    [Award Lines]
+			)
+		formatString: 0.0"%"
+		lineageTag: 3f282cdd-b711-43a3-b2c1-8d911bd10ed4
+
+	measure 'Bids Coverage %' =
+			100 * DIVIDE(
+			    COALESCE(COUNTROWS(FILTER(fct_award_line,
+			        NOT ISBLANK(fct_award_line[bids_received]))), 0),
+			    [Award Lines]
+			)
+		formatString: 0.0"%"
+		lineageTag: 27e901da-14f9-42e4-9a13-20f53372d314
+
+	measure 'Single-Bid Rate' =
+			DIVIDE(
+			    COALESCE(COUNTROWS(FILTER(fct_award_line,
+			        fct_award_line[bids_received] == 1)), 0),
+			    COUNTROWS(FILTER(fct_award_line,
+			        NOT ISBLANK(fct_award_line[bids_received])))
+			)
+		formatString: 0.0%
+		lineageTag: 1d458b28-62bc-442b-af35-ae9fdf1cc288
+
+	measure 'HHI' =
+			VAR TotalEligibleValue = [Total Value EUR]
+			RETURN IF(TotalEligibleValue > 0,
+			    SUMX(
+			        VALUES(fct_award_line[supplier_key]),
+			        VAR SupplierValue = CALCULATE([Total Value EUR])
+			        RETURN IF(NOT ISBLANK(SupplierValue),
+			            POWER(100 * DIVIDE(SupplierValue, TotalEligibleValue), 2))
+			    )
+			)
+		formatString: #,0
+		lineageTag: 0a7eed61-5d4b-4940-bc90-fdc27889eef5
+
+	measure 'Top-1 Share' =
+			VAR TotalEligibleValue = [Total Value EUR]
+			RETURN IF(TotalEligibleValue > 0,
+			    MAXX(
+			        VALUES(fct_award_line[supplier_key]),
+			        DIVIDE(CALCULATE([Total Value EUR]), TotalEligibleValue)
+			    )
+			)
+		formatString: 0.0%
+		lineageTag: f084be4e-fc48-41fd-8a05-c3fb91dabb25
+
+	measure 'New Supplier Share' =
+			VAR HasBaseline =
+			    COUNTROWS(FILTER(fct_award_line, YEAR(fct_award_line[award_date]) = 2024)) > 0
+			VAR NewRows =
+			    COALESCE(COUNTROWS(FILTER(fct_award_line,
+			        NOT ISBLANK(RELATED(dim_supplier[first_award_date]))
+			            && YEAR(RELATED(dim_supplier[first_award_date]))
+			                = YEAR(fct_award_line[award_date]))), 0)
+			RETURN IF(NOT HasBaseline, DIVIDE(NewRows, [Award Lines]))
+		formatString: 0.0%
+		lineageTag: db0b4735-a20a-4bc6-a804-c5b4b4b317df
+
+	measure 'YoY Total Value %' =
+			VAR PreviousValue =
+			    CALCULATE([Total Value EUR], DATEADD(dim_date[date_day], -1, YEAR))
+			RETURN IF(NOT ISBLANK([Total Value EUR]),
+			    DIVIDE([Total Value EUR] - PreviousValue, PreviousValue))
+		formatString: 0.0%
+		lineageTag: f2cd2ff4-88ff-43ec-9618-11f286e24db9
+
+	partition fct_award_line = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\fct_award_line.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"award_line_id", type text},
+				        {"source_system", type text},
+				        {"country", type text},
+				        {"award_date", type date},
+				        {"buyer_key", type text},
+				        {"buyer_name", type text},
+				        {"buyer_region_code", type text},
+				        {"buyer_region_name", type text},
+				        {"buyer_category", type text},
+				        {"supplier_key", type text},
+				        {"supplier_key_raw", type text},
+				        {"cpv_code", type text},
+				        {"cpv_division", type text},
+				        {"procedure", type text},
+				        {"is_framework", type logical},
+				        {"amount_eur", type number},
+				        {"amount_eur_raw", type number},
+				        {"bids_received", Int64.Type},
+				        {"joint_bid_type", type text},
+				        {"value_status", type text},
+				        {"pairing_status", type text},
+				        {"is_primary_source", type logical},
+				        {"duplicate_rows_dropped", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ProcureLens"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "36359d3a-8245-4c76-94d6-7a9b6592dc9e"
+  }
+}

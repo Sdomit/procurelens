@@ -1,0 +1,130 @@
+table mart_market_concentration_country
+	lineageTag: 5efe97da-bd4d-4bd0-94c5-8153a3a91ffa
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: b23da1d2-d75d-4856-bd05-cc9643a94037
+
+	column cpv_division
+		dataType: string
+		sourceColumn: cpv_division
+		summarizeBy: none
+		lineageTag: be7f04bc-7214-406d-aaf3-e97f79410d27
+
+	column year
+		dataType: int64
+		sourceColumn: year
+		summarizeBy: none
+		lineageTag: 27020a6b-b6b8-41fd-9c63-5fbd8a359aef
+		formatString: 0
+
+	column award_count
+		dataType: int64
+		sourceColumn: award_count
+		summarizeBy: none
+		lineageTag: 49f41bb8-4fe5-4f4c-88ef-f00496488721
+		formatString: #,0
+
+	column valued_award_count
+		dataType: double
+		sourceColumn: valued_award_count
+		summarizeBy: none
+		lineageTag: 6f557f8c-16e8-493b-8c88-d22f8d4939a7
+		formatString: #,0
+
+	column total_value_eur
+		dataType: double
+		sourceColumn: total_value_eur
+		summarizeBy: none
+		lineageTag: e5a7f7d5-d632-4bc9-b0a0-75e60b758fc8
+		formatString: #,0
+
+	column supplier_count
+		dataType: int64
+		sourceColumn: supplier_count
+		summarizeBy: none
+		lineageTag: e9c49be0-48e8-477d-a7f3-472305f6f39f
+		formatString: #,0
+
+	column supplier_known_count
+		dataType: int64
+		sourceColumn: supplier_known_count
+		summarizeBy: none
+		lineageTag: a89a7324-9a22-446f-aa31-2691a576bfe7
+		formatString: #,0
+
+	column value_coverage_pct
+		dataType: double
+		sourceColumn: value_coverage_pct
+		summarizeBy: none
+		lineageTag: 251789c3-af88-4cf8-baf8-0134276ba0c9
+		formatString: 0.0"%"
+
+	column supplier_coverage_pct
+		dataType: double
+		sourceColumn: supplier_coverage_pct
+		summarizeBy: none
+		lineageTag: 3b95d9a8-f06c-485d-a79f-32a4d9b6cc8a
+		formatString: 0.0"%"
+
+	column hhi
+		dataType: double
+		sourceColumn: hhi
+		summarizeBy: none
+		lineageTag: 53a56eaf-03b7-4dd1-917c-d9c23b0854f0
+		formatString: #,0
+
+	column top1_share
+		dataType: double
+		sourceColumn: top1_share
+		summarizeBy: none
+		lineageTag: 2ce9722b-7e58-4557-8877-07c1bf7648c8
+		formatString: 0.0%
+
+	column top3_share
+		dataType: double
+		sourceColumn: top3_share
+		summarizeBy: none
+		lineageTag: 57106727-aa1b-499e-ae4b-aba1aa44d42c
+		formatString: 0.0%
+
+	column concentration_band
+		dataType: string
+		sourceColumn: concentration_band
+		summarizeBy: none
+		lineageTag: 673fd6bf-9fec-499b-a695-68871d2e8884
+
+	column low_sample
+		dataType: boolean
+		sourceColumn: low_sample
+		summarizeBy: none
+		lineageTag: 46e6ea8e-f43f-4503-8948-2c24432b73df
+
+	partition mart_market_concentration_country = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\mart_market_concentration_country.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"country", type text},
+				        {"cpv_division", type text},
+				        {"year", Int64.Type},
+				        {"award_count", Int64.Type},
+				        {"valued_award_count", type number},
+				        {"total_value_eur", type number},
+				        {"supplier_count", Int64.Type},
+				        {"supplier_known_count", Int64.Type},
+				        {"value_coverage_pct", type number},
+				        {"supplier_coverage_pct", type number},
+				        {"hhi", type number},
+				        {"top1_share", type number},
+				        {"top3_share", type number},
+				        {"concentration_band", type text},
+				        {"low_sample", type logical}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

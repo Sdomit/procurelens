@@ -1,0 +1,105 @@
+table mart_competition
+	lineageTag: 20427dce-0bc9-4f28-a422-a9479717fbdb
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: 6fb35abc-c5bd-4a9e-b0dc-b46225523946
+
+	column region
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+		lineageTag: 059642da-9538-4db0-9cc0-474977efcda1
+
+	column cpv_division
+		dataType: string
+		sourceColumn: cpv_division
+		summarizeBy: none
+		lineageTag: a9b38085-3761-4f0d-bc68-7a6d4e8bdf1b
+
+	column year
+		dataType: int64
+		sourceColumn: year
+		summarizeBy: none
+		lineageTag: e3e31aed-bd2d-4003-b600-8ac9285b2b33
+		formatString: 0
+
+	column procedure
+		dataType: string
+		sourceColumn: procedure
+		summarizeBy: none
+		lineageTag: 54570dcf-87eb-444c-9bb8-393595a4fd72
+
+	column award_count
+		dataType: int64
+		sourceColumn: award_count
+		summarizeBy: none
+		lineageTag: 4cc4685a-f873-4cce-a505-6cf659fe445e
+		formatString: #,0
+
+	column bids_known_count
+		dataType: int64
+		sourceColumn: bids_known_count
+		summarizeBy: none
+		lineageTag: 75b39557-465a-4a39-b105-00e65f98b7e3
+		formatString: #,0
+
+	column bids_coverage_pct
+		dataType: double
+		sourceColumn: bids_coverage_pct
+		summarizeBy: none
+		lineageTag: 8f6731c5-c5f4-40b7-8e8c-433569898c1e
+		formatString: 0.0"%"
+
+	column single_bid_count
+		dataType: double
+		sourceColumn: single_bid_count
+		summarizeBy: none
+		lineageTag: 36f94aba-3d58-4d6e-8d32-8616a212bd9d
+		formatString: #,0
+
+	column single_bid_rate
+		dataType: double
+		sourceColumn: single_bid_rate
+		summarizeBy: none
+		lineageTag: 0464f762-026d-4a58-93e3-98e15a7e82de
+		formatString: 0.0%
+
+	column median_bids
+		dataType: double
+		sourceColumn: median_bids
+		summarizeBy: none
+		lineageTag: 7ca8dff3-242a-4654-836b-3632ef97c266
+		formatString: #,0
+
+	column low_sample
+		dataType: boolean
+		sourceColumn: low_sample
+		summarizeBy: none
+		lineageTag: 38171c67-ff15-436f-977b-53e09d899564
+
+	partition mart_competition = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\mart_competition.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"country", type text},
+				        {"region", type text},
+				        {"cpv_division", type text},
+				        {"year", Int64.Type},
+				        {"procedure", type text},
+				        {"award_count", Int64.Type},
+				        {"bids_known_count", Int64.Type},
+				        {"bids_coverage_pct", type number},
+				        {"single_bid_count", type number},
+				        {"single_bid_rate", type number},
+				        {"median_bids", type number},
+				        {"low_sample", type logical}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

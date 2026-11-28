@@ -255,3 +255,8 @@ the Value column (DuckDB build of 2026-11-28); rates are fractions and coverage 
 | Value coverage % per country | `select country, 100.0 * sum(case when amount_eur is not null and not is_framework then 1 else 0 end) / nullif(count(*), 0) as value_coverage_pct from main.fct_award_line group by country order by country;` | BEL 26.3; FRA 72.5 |
 | Single-bid rate FRA CPV 48 2025 | `select 1.0 * sum(single_bid_count) / nullif(sum(bids_known_count), 0) as single_bid_rate from main.mart_competition where country = 'FRA' and cpv_division = '48' and year = 2025;` | 0.657 (65.7 %) |
 | HHI FRA CPV 72 2025 | `select hhi from main.mart_market_concentration_country where country = 'FRA' and cpv_division = '72' and year = 2025;` | 147.3 |
+
+## PBIP project
+
+Open `dashboards/ProcureLens.pbip` in Power BI Desktop. Set the `ExportFolder` parameter
+if the repository lives elsewhere, then select **Refresh**.

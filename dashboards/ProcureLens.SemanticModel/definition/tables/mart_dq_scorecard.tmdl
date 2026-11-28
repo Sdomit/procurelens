@@ -1,0 +1,88 @@
+table mart_dq_scorecard
+	lineageTag: 3fcb6fe3-6193-4bcc-a4a0-ae22d04925da
+
+	column check_name
+		dataType: string
+		sourceColumn: check_name
+		summarizeBy: none
+		lineageTag: 4d489d9d-2697-4fd9-af68-d669711f9a53
+
+	column source_system
+		dataType: string
+		sourceColumn: source_system
+		summarizeBy: none
+		lineageTag: 469a3820-eb7e-410c-a3f8-752347a1fd93
+
+	column metric_value
+		dataType: double
+		sourceColumn: metric_value
+		summarizeBy: none
+		lineageTag: 613aa484-7c22-4696-b427-0de732b6902c
+		formatString: #,0
+
+	column threshold
+		dataType: double
+		sourceColumn: threshold
+		summarizeBy: none
+		lineageTag: 912bdd9c-b518-47e7-abe8-98a7d7a673e8
+		formatString: #,0
+
+	column comparator
+		dataType: string
+		sourceColumn: comparator
+		summarizeBy: none
+		lineageTag: 62a8d9f9-6e73-4474-b19c-ce9d358d8678
+
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+		lineageTag: ba3ff9a4-85ad-4892-a583-3c6993c493f6
+
+	column description
+		dataType: string
+		sourceColumn: description
+		summarizeBy: none
+		lineageTag: aba7bc79-0f1c-436a-9ac8-ff97db3e9a83
+
+	column award_count
+		dataType: double
+		sourceColumn: award_count
+		summarizeBy: none
+		lineageTag: 8aae57aa-aef2-4e5d-a47c-ec65f39c2db3
+		formatString: #,0
+
+	column metric_coverage_pct
+		dataType: double
+		sourceColumn: metric_coverage_pct
+		summarizeBy: none
+		lineageTag: cf29f0b6-57c9-4d23-a145-b37d3d6f54ed
+		formatString: 0.0"%"
+
+	column low_sample
+		dataType: boolean
+		sourceColumn: low_sample
+		summarizeBy: none
+		lineageTag: 793a7e13-9107-418d-8ff3-c04ba61915cf
+
+	partition mart_dq_scorecard = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\mart_dq_scorecard.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"check_name", type text},
+				        {"source_system", type text},
+				        {"metric_value", type number},
+				        {"threshold", type number},
+				        {"comparator", type text},
+				        {"status", type text},
+				        {"description", type text},
+				        {"award_count", type number},
+				        {"metric_coverage_pct", type number},
+				        {"low_sample", type logical}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -54,7 +54,7 @@ select
     'ted',
     n.buyer_country,
     n.publication_date,
-    n.buyer_country || ':' || n.buyer_identifier,
+    n.buyer_country || ':' || upper(trim(n.buyer_identifier)),
     n.buyer_name,
     cast(null as {{ string_type() }}),
     cast(null as {{ string_type() }}),

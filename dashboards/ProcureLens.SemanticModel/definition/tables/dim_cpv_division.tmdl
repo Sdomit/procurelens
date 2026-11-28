@@ -1,0 +1,28 @@
+table dim_cpv_division
+	lineageTag: ea2e35e9-7deb-4f8d-8e83-8c18cea1d655
+
+	column cpv_division
+		dataType: string
+		sourceColumn: cpv_division
+		summarizeBy: none
+		lineageTag: a630b5dc-f549-4130-b79c-dd85d163aeb9
+
+	column cpv_division_name
+		dataType: string
+		sourceColumn: cpv_division_name
+		summarizeBy: none
+		lineageTag: 3a06a7bc-f77d-473f-8cce-2498dafbd90d
+
+	partition dim_cpv_division = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\dim_cpv_division.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"cpv_division", type text},
+				        {"cpv_division_name", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

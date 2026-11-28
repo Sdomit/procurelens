@@ -1,0 +1,58 @@
+table dim_date
+	lineageTag: 0731f108-9981-4fb7-afa5-dbc19ff6e1dc
+	dataCategory: Time
+
+	column date_day
+		dataType: dateTime
+		sourceColumn: date_day
+		summarizeBy: none
+		lineageTag: fc411eab-c12b-4594-bc1e-00f1c15a2794
+		isKey
+		formatString: yyyy-MM-dd
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		sourceColumn: year
+		summarizeBy: none
+		lineageTag: 3c8212c1-4adb-4cf5-a572-803bea79cabf
+		formatString: 0
+
+	column quarter
+		dataType: int64
+		sourceColumn: quarter
+		summarizeBy: none
+		lineageTag: 5bf3b836-c0c6-4abb-845d-a6f4bb748935
+		formatString: 0
+
+	column month
+		dataType: int64
+		sourceColumn: month
+		summarizeBy: none
+		lineageTag: b5ed1254-f2df-4eea-96aa-38440fa0d535
+		formatString: 0
+
+	column iso_week
+		dataType: int64
+		sourceColumn: iso_week
+		summarizeBy: none
+		lineageTag: 79e84789-956c-41b0-97c2-5f15bddb4b57
+		formatString: 0
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\dim_date.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"date_day", type date},
+				        {"year", Int64.Type},
+				        {"quarter", Int64.Type},
+				        {"month", Int64.Type},
+				        {"iso_week", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

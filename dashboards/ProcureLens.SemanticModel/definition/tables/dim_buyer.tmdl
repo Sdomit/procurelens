@@ -1,0 +1,57 @@
+table dim_buyer
+	lineageTag: 470b8f6c-5136-4234-b68d-d646eebff24a
+
+	column buyer_key
+		dataType: string
+		sourceColumn: buyer_key
+		summarizeBy: none
+		lineageTag: 7edb721c-d917-44f8-909c-602f7595ac9a
+
+	column buyer_name
+		dataType: string
+		sourceColumn: buyer_name
+		summarizeBy: none
+		lineageTag: 5dfc2e48-524d-4e6d-876a-82f0a14f94ab
+		isHidden
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: 01d462d3-8b19-41a3-b9d0-165cedf356a9
+
+	column region_code
+		dataType: string
+		sourceColumn: region_code
+		summarizeBy: none
+		lineageTag: 85f26680-760d-48d2-821f-e8d5ee790174
+
+	column region_name
+		dataType: string
+		sourceColumn: region_name
+		summarizeBy: none
+		lineageTag: 31b3da9c-04c4-4d00-8196-a3a7f91bf471
+
+	column buyer_category
+		dataType: string
+		sourceColumn: buyer_category
+		summarizeBy: none
+		lineageTag: 99e461b3-ca5b-4065-ad4c-bbb334308367
+
+	partition dim_buyer = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolder & "\dim_buyer.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"buyer_key", type text},
+				        {"buyer_name", type text},
+				        {"country", type text},
+				        {"region_code", type text},
+				        {"region_name", type text},
+				        {"buyer_category", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

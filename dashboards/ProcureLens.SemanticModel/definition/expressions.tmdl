@@ -1,0 +1,3 @@
+expression ExportFolder = "C:\Users\sarma\Documents\GitHub\Data\procurelens\data\export" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3e392e0e-889a-46e9-8c8e-52ae7a2eb0e2
+	annotation PBI_ResultType = Text

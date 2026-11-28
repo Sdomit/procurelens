@@ -1,0 +1,35 @@
+relationship e11f01bf-cf98-4c15-894b-d5df95daccb8
+	isActive: true
+	fromColumn: fct_award_line.buyer_key
+	fromCardinality: many
+	toColumn: dim_buyer.buyer_key
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	securityFilteringBehavior: oneDirection
+
+relationship cf7e6757-cba3-4e4d-b98a-51482cb9dbe2
+	isActive: true
+	fromColumn: fct_award_line.supplier_key
+	fromCardinality: many
+	toColumn: dim_supplier.supplier_key
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	securityFilteringBehavior: oneDirection
+
+relationship e8fda708-a8fe-417a-bc9c-0f4dce2f1bbb
+	isActive: true
+	fromColumn: fct_award_line.cpv_division
+	fromCardinality: many
+	toColumn: dim_cpv_division.cpv_division
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	securityFilteringBehavior: oneDirection
+
+relationship 104c9b5c-efbf-499c-9165-63d9c185185b
+	isActive: true
+	fromColumn: fct_award_line.award_date
+	fromCardinality: many
+	toColumn: dim_date.date_day
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	securityFilteringBehavior: oneDirection
