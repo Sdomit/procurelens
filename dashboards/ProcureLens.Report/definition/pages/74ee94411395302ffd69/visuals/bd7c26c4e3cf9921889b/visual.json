@@ -5,7 +5,7 @@
     "x": 24,
     "y": 24,
     "width": 632,
-    "height": 64,
+    "height": 112,
     "z": 0,
     "tabOrder": 0
   },
@@ -112,6 +112,27 @@
                       "fontFamily": "Segoe UI",
                       "fontSize": "13.3333px",
                       "color": "#667381"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Insight (Nov 2026 load, all filters cleared): ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
+                    }
+                  },
+                  {
+                    "value": "23 of 24 country-CPV-year markets with at least 50 awards are unconcentrated; only Belgian CPV 92 in 2024 reaches the moderate band (HHI 2,116).",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
                     }
                   }
                 ],

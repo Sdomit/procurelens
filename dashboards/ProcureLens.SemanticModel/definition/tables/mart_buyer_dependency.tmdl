@@ -125,3 +125,8 @@ table mart_buyer_dependency
 			100 * DIVIDE(SUM(mart_buyer_dependency[supplier_known_count]), SUM(mart_buyer_dependency[award_count]))
 		formatString: 0.0"%"
 		lineageTag: c92c3eea-662b-4e56-bf90-202f9c9e0b68
+
+	measure 'Top Supplier Value EUR' =
+			SUMX(mart_buyer_dependency, mart_buyer_dependency[total_value_eur] * mart_buyer_dependency[top_supplier_share])
+		formatString: #,0
+		lineageTag: 3334abb1-bfcc-45aa-aabd-b4bff4f01876

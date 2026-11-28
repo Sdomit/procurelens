@@ -5,7 +5,7 @@
     "x": 24,
     "y": 24,
     "width": 632,
-    "height": 64,
+    "height": 112,
     "z": 0,
     "tabOrder": 0
   },
@@ -112,6 +112,27 @@
                       "fontFamily": "Segoe UI",
                       "fontSize": "13.3333px",
                       "color": "#667381"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Insight (Nov 2026 load, all filters cleared): ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
+                    }
+                  },
+                  {
+                    "value": "13 of 16 checks pass. The 3 warnings are DECP natural-key duplicates, the TED-France reconciliation match rate and the supplier review queue size.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
                     }
                   }
                 ],

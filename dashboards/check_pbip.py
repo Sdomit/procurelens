@@ -27,7 +27,7 @@ POLISH_MEASURES = {
         "Average HHI", "HHI Award Lines", "HHI Value Coverage %", "HHI Supplier Coverage %",
     },
     "mart_buyer_dependency": {
-        "Buyer Top Supplier Share", "Buyer Award Lines", "Buyer Value Coverage %", "Buyer Supplier Coverage %",
+        "Buyer Top Supplier Share", "Buyer Award Lines", "Buyer Value Coverage %", "Buyer Supplier Coverage %", "Top Supplier Value EUR",
     },
     "mart_dq_scorecard": {"Pass Checks", "Warn Checks", "Fail Checks", "Total Checks"},
 }

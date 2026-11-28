@@ -5,7 +5,7 @@
     "x": 24,
     "y": 24,
     "width": 632,
-    "height": 64,
+    "height": 112,
     "z": 0,
     "tabOrder": 0
   },
@@ -112,6 +112,27 @@
                       "fontFamily": "Segoe UI",
                       "fontSize": "13.3333px",
                       "color": "#667381"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Insight (Nov 2026 load, all filters cleared): ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
+                    }
+                  },
+                  {
+                    "value": "In 2026, 172 of 615 buyers with at least 10 awards gave half or more of their known award value to one supplier.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
                     }
                   }
                 ],

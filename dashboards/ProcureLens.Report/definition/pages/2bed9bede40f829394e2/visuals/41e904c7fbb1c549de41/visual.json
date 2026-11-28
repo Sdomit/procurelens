@@ -5,7 +5,7 @@
     "x": 24,
     "y": 24,
     "width": 632,
-    "height": 64,
+    "height": 112,
     "z": 0,
     "tabOrder": 0
   },
@@ -112,6 +112,27 @@
                       "fontFamily": "Segoe UI",
                       "fontSize": "13.3333px",
                       "color": "#667381"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Insight (Nov 2026 load, all filters cleared): ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
+                    }
+                  },
+                  {
+                    "value": "French software (CPV 48) has the highest single-bid rate at 64.3%. Belgian rates rest on 14.3% bid coverage, against 81.4% in France.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13.3333px",
+                      "color": "#1F5FBF"
                     }
                   }
                 ],

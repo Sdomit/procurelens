@@ -3,9 +3,9 @@
   "name": "a2d514d96aa34c6c9123",
   "position": {
     "x": 24,
-    "y": 200,
+    "y": 248,
     "width": 750,
-    "height": 300,
+    "height": 212,
     "z": 7,
     "tabOrder": 7
   },
@@ -42,17 +42,32 @@
                       "Entity": "mart_buyer_dependency"
                     }
                   },
+                  "Property": "Top Supplier Value EUR"
+                }
+              },
+              "queryRef": "mart_buyer_dependency.Top Supplier Value EUR",
+              "nativeQueryRef": "Top Supplier Value EUR",
+              "displayName": "Top Supplier Value EUR"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_buyer_dependency"
+                    }
+                  },
                   "Property": "Buyer Top Supplier Share"
                 }
               },
               "queryRef": "mart_buyer_dependency.Buyer Top Supplier Share",
               "nativeQueryRef": "Top-supplier share",
               "displayName": "Top-supplier share"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
+            },
             {
               "field": {
                 "Measure": {
@@ -82,21 +97,6 @@
               "queryRef": "mart_buyer_dependency.Buyer Value Coverage %",
               "nativeQueryRef": "Buyer Value Coverage %",
               "displayName": "Buyer Value Coverage %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_buyer_dependency"
-                    }
-                  },
-                  "Property": "Buyer Supplier Coverage %"
-                }
-              },
-              "queryRef": "mart_buyer_dependency.Buyer Supplier Coverage %",
-              "nativeQueryRef": "Buyer Supplier Coverage %",
-              "displayName": "Buyer Supplier Coverage %"
             }
           ]
         }
@@ -111,7 +111,7 @@
                     "Entity": "mart_buyer_dependency"
                   }
                 },
-                "Property": "Buyer Top Supplier Share"
+                "Property": "Top Supplier Value EUR"
               }
             },
             "direction": "Descending"
@@ -134,7 +134,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Buyers by top-supplier share | at least 10 awards'"
+                  "Value": "'Value awarded to each buyer''s top supplier | EUR, at least 10 awards'"
                 }
               }
             },
