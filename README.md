@@ -21,38 +21,17 @@ cannot tell you ([LIMITATIONS](docs/LIMITATIONS.md)).
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Sources
-        DECP["DECP consolidated<br/>data.gouv.fr (FR)"]
-        TED["TED Search API v3<br/>(BE, FR for recon)"]
-    end
-    subgraph Ingestion["Python ingestion (edge)"]
-        C["YAML data contracts<br/>contracts/*.yml"]
-        Q[("Quarantine")]
-    end
-    subgraph Medallion["dbt medallion (same models, two adapters)"]
-        B["Bronze<br/>as landed + load metadata"]
-        S["Silver<br/>typed, deduped,<br/>supplier resolution"]
-        G["Gold<br/>star schema + KPI marts<br/>+ DQ scorecard"]
-    end
-    subgraph Engines
-        DD[("DuckDB<br/>local, CI")]
-        UC[("Databricks UC<br/>Lakeflow + Jobs<br/>masks, tags, lineage")]
-    end
-    subgraph Serve
-        ST["Streamlit app"]
-        PBI["Power BI"]
-    end
-    DECP --> C
-    TED --> C
-    C -- breach --> Q
-    C --> B --> S --> G
-    G --> DD
-    G --> UC
-    DD --> ST
+flowchart LR
+    DECP[DECP FR] --> K{Contracts}
+    TED[TED API BE] --> K
+    K -- breach --> Q[(Quarantine)]
+    K --> B[Bronze] --> S[Silver] --> G[Gold]
+    G --> DD[(DuckDB)]
+    G --> UC[(Databricks UC)]
+    DD --> ST[Streamlit]
     UC --> ST
-    DD -. Parquet export .-> PBI
-    UC --> PBI
+    UC --> PBI[Power BI]
+    DD -.-> PBI
 ```
 
 One dbt project; every engine-specific construct sits behind `adapter.dispatch`
