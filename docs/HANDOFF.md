@@ -6,8 +6,9 @@ Data-management showcase for BE/FR data jobs: governed DECP (FR) + TED (BE) proc
 
 ## Status
 - Done: Phases 0-6. Phase 6 = docs only: README landing page (FR summary, Mermaid, key results, screenshots, governance), `docs/{DEVELOPMENT,LIMITATIONS,CASE_STUDY,VIDEO_SCRIPT}.md`, `docs/img/01-05_*.png`.
+- 2026-11-28: bundle redeployed, `procurelens_daily` SUCCESS; `mart_market_concentration_country` 24 rows on Databricks = DuckDB. README Mermaid switched to top-down (LR was unreadable on GitHub).
 - Checks: dbt build PASS 90 / WARN 2 / ERROR 0 (Phase 5, unchanged); pytest 95; ruff clean.
-- Blocked (user actions): GitHub account billing lock (CI cannot run yet); verify the 200 `codex-draft` labels in `data/labels/supplier_pairs.csv` before quoting precision; record the video from `docs/VIDEO_SCRIPT.md`; build the .pbix from `dashboards/POWERBI.md`; redeploy bundle so `mart_market_concentration_country` exists on Databricks; optional group `procurelens_reviewers`, KBO/BCE registration.
+- Blocked (user actions): GitHub account billing lock (CI cannot run yet); verify the 200 `codex-draft` labels in `data/labels/supplier_pairs.csv` before quoting precision; record the video from `docs/VIDEO_SCRIPT.md`; install Power BI Desktop and build the .pbix from `dashboards/POWERBI.md`; publish `docs/LINKEDIN_POST.md` draft; optional group `procurelens_reviewers`, KBO/BCE registration.
 
 ## Next step
 After labels are verified: run `evaluate score`, add precision/recall to README key results and remove the "not quoted" lines in README, LIMITATIONS, CASE_STUDY. Then: work the review queue below 2,000, enable CI once GitHub is unlocked.

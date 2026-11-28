@@ -21,7 +21,7 @@ cannot tell you ([LIMITATIONS](docs/LIMITATIONS.md)).
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Sources
         DECP["DECP consolidated<br/>data.gouv.fr (FR)"]
         TED["TED Search API v3<br/>(BE, FR for recon)"]

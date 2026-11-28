@@ -63,7 +63,6 @@ scope. The check stays a **warning** below its 50 % threshold rather than being 
   files are copied to a UC volume. A production setup would ingest from a scheduled job or cloud storage.
 - Serverless only, one pipeline, small SQL warehouse: fine for this volume, not a performance benchmark.
 - Supplier masks are tested only for a non-member (`***`); the `procurelens_reviewers` group was not created.
-- The country-level HHI mart (Phase 5) is built locally and not yet redeployed to the workspace.
 
 ## Delivery
 
