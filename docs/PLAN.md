@@ -387,7 +387,14 @@ PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
   browser). Not done: .pbix (user builds), Databricks backend not exercised from the app, new mart not yet
   deployed to Databricks (next `bundle run`).
 
-**Phase 6, next**: polish (README walkthrough, video, limitations, case study).
+### Phase 6: portfolio polish (2026-11-28)
+- README rewritten as landing page (pitch, FR summary, Mermaid architecture, verified key results, screenshots,
+  quickstart, governance). Dev commands moved to `docs/DEVELOPMENT.md` (workspace host replaced by placeholders).
+- New `docs/LIMITATIONS.md`, `docs/CASE_STUDY.md`, `docs/VIDEO_SCRIPT.md` (3 min). 5 Streamlit screenshots in
+  `docs/img/` (DuckDB backend; no supplier names on any page).
+- Verified for docs: single-bid rate 2024-2026 FRA CPV 48 64.3 % vs CPV 79 21.9 % (bids known 74-81 %);
+  scorecard 13 pass / 3 warn / 0 fail. Matching precision still not quoted (labels `codex-draft`).
+- No code changes.
 runtime gaps (function existence, mask, dbt_task profile).
 
 ## 14. Next actions
