@@ -3,11 +3,11 @@
   "name": "d27166e19f6e2d8ddb05",
   "position": {
     "x": 24,
-    "y": 644,
+    "y": 624,
     "width": 1232,
-    "height": 60,
-    "z": 11000,
-    "tabOrder": 11000
+    "height": 72,
+    "z": 100,
+    "tabOrder": 100
   },
   "visual": {
     "visualType": "textbox",
@@ -94,11 +94,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Belgian bid coverage is low.",
+                    "value": "Belgian bid coverage is low. Country and CPV selectors filter fact charts and KPIs; the disconnected mart table is independent.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",
-                      "color": "#42566B"
+                      "color": "#667381"
                     }
                   }
                 ],
@@ -107,24 +107,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Selectors filter the fact chart, companion table and cards. The disconnected competition mart is independent and retains country, region, CPV, year and procedure.",
+                    "value": "Single-bid rate uses known-bid rows. Counts include no-winner placeholders; aggregate rates from summed counts. Medians are not additive.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",
-                      "color": "#42566B"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Single-bid rate uses rows with known bids. All award counts include no-winner placeholders. Medians are not additive; combine rates using summed counts.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
-                      "color": "#42566B"
+                      "color": "#667381"
                     }
                   }
                 ],

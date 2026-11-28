@@ -3,11 +3,11 @@
   "name": "8103caf8c043618b3f1a",
   "position": {
     "x": 24,
-    "y": 292,
-    "width": 720,
-    "height": 176,
-    "z": 11000,
-    "tabOrder": 11000
+    "y": 512,
+    "width": 1232,
+    "height": 100,
+    "z": 9,
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "tableEx",
@@ -58,7 +58,8 @@
               },
               "queryRef": "mart_buyer_dependency.award_count",
               "nativeQueryRef": "Award count",
-              "displayName": "Award count"
+              "displayName": "Award count",
+              "format": "#,0"
             },
             {
               "field": {
@@ -88,7 +89,8 @@
               },
               "queryRef": "mart_buyer_dependency.top_supplier_share",
               "nativeQueryRef": "Top supplier share",
-              "displayName": "Top supplier share"
+              "displayName": "Top supplier share",
+              "format": "0.0%"
             },
             {
               "field": {
@@ -103,7 +105,8 @@
               },
               "queryRef": "mart_buyer_dependency.value_coverage_pct",
               "nativeQueryRef": "Value coverage %",
-              "displayName": "Value coverage %"
+              "displayName": "Value coverage %",
+              "format": "0.0\"%\""
             },
             {
               "field": {
@@ -118,7 +121,8 @@
               },
               "queryRef": "mart_buyer_dependency.supplier_coverage_pct",
               "nativeQueryRef": "Supplier coverage %",
-              "displayName": "Supplier coverage %"
+              "displayName": "Supplier coverage %",
+              "format": "0.0\"%\""
             }
           ]
         }
@@ -156,7 +160,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Buyer dependency | at least 10 awards | all CPVs'"
+                  "Value": "'Buyer detail | selected dependency year | at least 10 awards | keys only'"
                 }
               }
             },
@@ -167,12 +171,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -218,7 +229,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -231,28 +260,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             }
@@ -282,6 +311,24 @@
               "expr": {
                 "Literal": {
                   "Value": "9"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "3"
+                }
+              }
+            },
+            "gridHorizontalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E9EDF2'"
+                    }
+                  }
                 }
               }
             }
@@ -315,6 +362,35 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2933'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F6F7F9'"
+                    }
+                  }
                 }
               }
             }

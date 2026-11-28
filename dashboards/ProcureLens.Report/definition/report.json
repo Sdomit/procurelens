@@ -1,10 +1,33 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
-  "themeCollection": {},
+  "themeCollection": {
+    "customTheme": {
+      "name": "ProcureLensTheme",
+      "reportVersionAtImport": {
+        "visual": "2.13.0",
+        "page": "2.1.0",
+        "report": "3.3.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
   "settings": {
     "useStylableVisualContainerHeader": true,
     "exportDataMode": "AllowSummarized",
     "defaultDrillFilterOtherVisuals": true,
     "allowChangeFilterTypes": true
-  }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ProcureLensTheme",
+          "path": "ProcureLensTheme.json",
+          "type": "CustomTheme"
+        }
+      ]
+    }
+  ]
 }

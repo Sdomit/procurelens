@@ -3,11 +3,11 @@
   "name": "f1977e1b69b638683f5a",
   "position": {
     "x": 24,
-    "y": 460,
+    "y": 512,
     "width": 1232,
-    "height": 172,
-    "z": 10000,
-    "tabOrder": 10000
+    "height": 100,
+    "z": 9,
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "tableEx",
@@ -103,7 +103,8 @@
               },
               "queryRef": "mart_competition.award_count",
               "nativeQueryRef": "Award count",
-              "displayName": "Award count"
+              "displayName": "Award count",
+              "format": "#,0"
             },
             {
               "field": {
@@ -118,7 +119,8 @@
               },
               "queryRef": "mart_competition.bids_known_count",
               "nativeQueryRef": "Known bids",
-              "displayName": "Known bids"
+              "displayName": "Known bids",
+              "format": "#,0"
             },
             {
               "field": {
@@ -149,7 +151,8 @@
               },
               "queryRef": "mart_competition.single_bid_rate",
               "nativeQueryRef": "Single-bid rate",
-              "displayName": "Single-bid rate"
+              "displayName": "Single-bid rate",
+              "format": "0.0%"
             },
             {
               "field": {
@@ -164,7 +167,8 @@
               },
               "queryRef": "mart_competition.bids_coverage_pct",
               "nativeQueryRef": "Bids coverage %",
-              "displayName": "Bids coverage %"
+              "displayName": "Bids coverage %",
+              "format": "0.0\"%\""
             }
           ]
         }
@@ -184,7 +188,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Competition mart | median and rates at the original grain'"
+                  "Value": "'Competition detail | original mart grain; median bids stay at this grain'"
                 }
               }
             },
@@ -195,12 +199,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -246,7 +257,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -259,28 +288,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             }
@@ -310,6 +339,24 @@
               "expr": {
                 "Literal": {
                   "Value": "9"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "3"
+                }
+              }
+            },
+            "gridHorizontalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E9EDF2'"
+                    }
+                  }
                 }
               }
             }
@@ -343,6 +390,35 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2933'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F6F7F9'"
+                    }
+                  }
                 }
               }
             }

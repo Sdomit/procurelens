@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "243b3d8a480dea4f9740",
   "position": {
-    "x": 24,
-    "y": 64,
-    "width": 296,
-    "height": 80,
-    "z": 1000,
-    "tabOrder": 1000
+    "x": 668,
+    "y": 24,
+    "width": 288,
+    "height": 64,
+    "z": 1,
+    "tabOrder": 1
   },
   "visual": {
     "visualType": "slicer",
@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "fct_award_line.country",
-              "nativeQueryRef": "Fact country",
-              "displayName": "Fact country"
+              "nativeQueryRef": "Country | fact",
+              "displayName": "Country | fact"
             }
           ]
         }
@@ -42,6 +42,38 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "''"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2933'"
+                    }
+                  }
                 }
               }
             }
@@ -85,7 +117,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -98,28 +148,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             }
@@ -154,7 +204,63 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Fact country'"
+                  "Value": "'Country | fact'"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "properties": {
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2933'"
+                    }
+                  }
                 }
               }
             }

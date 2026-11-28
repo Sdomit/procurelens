@@ -2,18 +2,37 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "84c352d12d72a0f9a9de",
   "position": {
-    "x": 920,
-    "y": 144,
-    "width": 336,
-    "height": 560,
-    "z": 3000,
-    "tabOrder": 3000
+    "x": 24,
+    "y": 200,
+    "width": 1232,
+    "height": 252,
+    "z": 7,
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_dq_scorecard"
+                    }
+                  },
+                  "Property": "source_system"
+                }
+              },
+              "queryRef": "mart_dq_scorecard.source_system",
+              "nativeQueryRef": "Source system",
+              "displayName": "Source system"
+            }
+          ]
+        },
+        "Series": {
           "projections": [
             {
               "field": {
@@ -36,50 +55,23 @@
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Measure": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "mart_dq_scorecard"
-                        }
-                      },
-                      "Property": "check_name"
+                    "SourceRef": {
+                      "Entity": "mart_dq_scorecard"
                     }
                   },
-                  "Function": 5
+                  "Property": "Total Checks"
                 }
               },
-              "queryRef": "Agg5(mart_dq_scorecard.check_name)",
-              "nativeQueryRef": "Check count",
-              "displayName": "Check count",
-              "format": "#,0"
+              "queryRef": "mart_dq_scorecard.Total Checks",
+              "nativeQueryRef": "Total Checks",
+              "displayName": "Total Checks"
             }
           ]
         },
         "Tooltips": {
           "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "mart_dq_scorecard"
-                        }
-                      },
-                      "Property": "check_name"
-                    }
-                  },
-                  "Function": 5
-                }
-              },
-              "queryRef": "Agg5(mart_dq_scorecard.check_name)",
-              "nativeQueryRef": "Check count",
-              "displayName": "Check count",
-              "format": "#,0"
-            },
             {
               "field": {
                 "Aggregation": {
@@ -140,7 +132,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Number of checks by status'"
+                  "Value": "'Checks by source and status | coverage range in tooltips'"
                 }
               }
             },
@@ -151,12 +143,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -202,7 +201,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -215,28 +232,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             }
@@ -253,6 +270,254 @@
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2E9E83'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "mart_dq_scorecard"
+                          }
+                        },
+                        "Property": "status"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'pass'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F2A541'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "mart_dq_scorecard"
+                          }
+                        },
+                        "Property": "status"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'warn'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C8553D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "mart_dq_scorecard"
+                          }
+                        },
+                        "Property": "status"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'fail'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       ]

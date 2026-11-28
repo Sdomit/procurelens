@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "2c6bc5ef521a874b4180",
   "position": {
-    "x": 760,
-    "y": 292,
-    "width": 496,
-    "height": 176,
-    "z": 12000,
-    "tabOrder": 12000
+    "x": 786,
+    "y": 200,
+    "width": 470,
+    "height": 300,
+    "z": 8,
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -32,6 +32,25 @@
             }
           ]
         },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_award_line"
+                    }
+                  },
+                  "Property": "country"
+                }
+              },
+              "queryRef": "fct_award_line.country",
+              "nativeQueryRef": "Country",
+              "displayName": "Country"
+            }
+          ]
+        },
         "Y": {
           "projections": [
             {
@@ -46,7 +65,8 @@
                 }
               },
               "queryRef": "fct_award_line.New Supplier Share",
-              "nativeQueryRef": "New Supplier Share"
+              "nativeQueryRef": "New Supplier Share",
+              "displayName": "New Supplier Share"
             }
           ]
         },
@@ -64,7 +84,8 @@
                 }
               },
               "queryRef": "fct_award_line.Award Lines",
-              "nativeQueryRef": "Award Lines"
+              "nativeQueryRef": "Award Lines",
+              "displayName": "Award Lines"
             },
             {
               "field": {
@@ -78,7 +99,8 @@
                 }
               },
               "queryRef": "fct_award_line.Value Coverage %",
-              "nativeQueryRef": "Value Coverage %"
+              "nativeQueryRef": "Value Coverage %",
+              "displayName": "Value Coverage %"
             },
             {
               "field": {
@@ -92,7 +114,8 @@
                 }
               },
               "queryRef": "fct_award_line.Supplier Coverage %",
-              "nativeQueryRef": "Supplier Coverage %"
+              "nativeQueryRef": "Supplier Coverage %",
+              "displayName": "Supplier Coverage %"
             }
           ]
         }
@@ -130,7 +153,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'New supplier share by year | 2024 baseline excluded'"
+                  "Value": "'New supplier share | first observed in award year'"
                 }
               }
             },
@@ -141,12 +164,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -192,7 +222,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -205,28 +253,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             }
@@ -240,6 +288,129 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -86,3 +86,23 @@ table mart_dq_scorecard
 				    Typed
 
 	annotation PBI_ResultType = Table
+
+	measure 'Pass Checks' =
+			COALESCE(CALCULATE(COUNTROWS(mart_dq_scorecard), KEEPFILTERS(mart_dq_scorecard[status] = "pass")), 0)
+		formatString: #,0
+		lineageTag: 339fe1e4-7b37-4ac5-ba62-a7e8c5a837ca
+
+	measure 'Warn Checks' =
+			COALESCE(CALCULATE(COUNTROWS(mart_dq_scorecard), KEEPFILTERS(mart_dq_scorecard[status] = "warn")), 0)
+		formatString: #,0
+		lineageTag: 8042dcae-3a20-4197-9479-2e7e77897faa
+
+	measure 'Fail Checks' =
+			COALESCE(CALCULATE(COUNTROWS(mart_dq_scorecard), KEEPFILTERS(mart_dq_scorecard[status] = "fail")), 0)
+		formatString: #,0
+		lineageTag: ad59b787-e2fd-4fce-a627-d0b0a0cf9d9e
+
+	measure 'Total Checks' =
+			COALESCE(COUNTROWS(mart_dq_scorecard), 0)
+		formatString: #,0
+		lineageTag: 50df738b-8701-4f34-a36e-a550affaab48

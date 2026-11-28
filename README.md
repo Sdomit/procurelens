@@ -58,6 +58,15 @@ pending human verification. See [LIMITATIONS](docs/LIMITATIONS.md).
 
 ## Screenshots
 
+Power BI report, kept in Git as a project ([dashboards/ProcureLens.pbip](dashboards/ProcureLens.pbip)):
+TMDL semantic model over the gold export, four pages, identifiers only.
+
+| Market overview | Competition |
+|---|---|
+| ![Power BI market overview](docs/img/pbi_01_market_overview.jpg) | ![Power BI competition](docs/img/pbi_02_competition.jpg) |
+| **Supplier and buyer relationships** | **Data quality** |
+| ![Power BI supplier and buyer](docs/img/pbi_03_supplier_buyer.jpg) | ![Power BI data quality](docs/img/pbi_04_data_quality.jpg) |
+
 Streamlit app on the local DuckDB gold layer. It reads only gold tables (guarded allowlist);
 no supplier names are displayed.
 

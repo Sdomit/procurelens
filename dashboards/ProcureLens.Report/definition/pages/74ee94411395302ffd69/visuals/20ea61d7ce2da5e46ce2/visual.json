@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "20ea61d7ce2da5e46ce2",
   "position": {
-    "x": 776,
-    "y": 236,
-    "width": 480,
-    "height": 240,
-    "z": 13000,
-    "tabOrder": 13000
+    "x": 646,
+    "y": 200,
+    "width": 610,
+    "height": 300,
+    "z": 8,
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "lineChart",
@@ -32,6 +32,25 @@
             }
           ]
         },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_award_line"
+                    }
+                  },
+                  "Property": "country"
+                }
+              },
+              "queryRef": "fct_award_line.country",
+              "nativeQueryRef": "Country",
+              "displayName": "Country"
+            }
+          ]
+        },
         "Y": {
           "projections": [
             {
@@ -46,7 +65,8 @@
                 }
               },
               "queryRef": "fct_award_line.Total Value EUR",
-              "nativeQueryRef": "Total Value EUR"
+              "nativeQueryRef": "Total Value EUR",
+              "displayName": "Total Value EUR"
             }
           ]
         },
@@ -64,7 +84,8 @@
                 }
               },
               "queryRef": "fct_award_line.Award Lines",
-              "nativeQueryRef": "Award Lines"
+              "nativeQueryRef": "Award Lines",
+              "displayName": "Award Lines"
             },
             {
               "field": {
@@ -78,7 +99,8 @@
                 }
               },
               "queryRef": "fct_award_line.Value Coverage %",
-              "nativeQueryRef": "Value Coverage %"
+              "nativeQueryRef": "Value Coverage %",
+              "displayName": "Value Coverage %"
             },
             {
               "field": {
@@ -92,21 +114,8 @@
                 }
               },
               "queryRef": "fct_award_line.Supplier Coverage %",
-              "nativeQueryRef": "Supplier Coverage %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "YoY Total Value %"
-                }
-              },
-              "queryRef": "fct_award_line.YoY Total Value %",
-              "nativeQueryRef": "YoY Total Value %"
+              "nativeQueryRef": "Supplier Coverage %",
+              "displayName": "Supplier Coverage %"
             }
           ]
         }
@@ -144,7 +153,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Eligible awarded EUR by year'"
+                  "Value": "'Awarded EUR over time | eligible value'"
                 }
               }
             },
@@ -155,12 +164,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -206,7 +222,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -219,28 +253,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             }
@@ -254,6 +288,136 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "0"
                 }
               }
             }

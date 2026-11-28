@@ -1,0 +1,78 @@
+{
+  "name": "ProcureLens",
+  "dataColors": [
+    "#1F5FBF",
+    "#F2A541",
+    "#5B7083",
+    "#2E9E83",
+    "#C8553D",
+    "#8E6BBF"
+  ],
+  "background": "#F6F7F9",
+  "foreground": "#1F2933",
+  "tableAccent": "#1F5FBF",
+  "good": "#2E9E83",
+  "neutral": "#F2A541",
+  "bad": "#C8553D",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1F2933"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 28,
+      "color": "#1F2933"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#1F2933"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1F2933"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E1E5EB"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 11,
+            "fontColor": {
+              "solid": {
+                "color": "#1F2933"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,19 +1,38 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "28af6d3d634b46dae960",
+  "name": "a492260f6b2b46b0a4ef",
   "position": {
-    "x": 776,
-    "y": 488,
-    "width": 480,
-    "height": 156,
-    "z": 15000,
-    "tabOrder": 15000
+    "x": 646,
+    "y": 200,
+    "width": 610,
+    "height": 300,
+    "z": 8,
+    "tabOrder": 8
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "year"
+                }
+              },
+              "queryRef": "dim_date.year",
+              "nativeQueryRef": "Year",
+              "displayName": "Year"
+            }
+          ]
+        },
+        "Series": {
           "projections": [
             {
               "field": {
@@ -23,87 +42,50 @@
                       "Entity": "fct_award_line"
                     }
                   },
-                  "Property": "award_line_id"
+                  "Property": "country"
                 }
               },
-              "queryRef": "fct_award_line.award_line_id",
-              "nativeQueryRef": "Award line",
-              "displayName": "Award line"
-            },
+              "queryRef": "fct_award_line.country",
+              "nativeQueryRef": "Country",
+              "displayName": "Country"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "fct_award_line"
                     }
                   },
-                  "Property": "supplier_key"
+                  "Property": "Single-Bid Rate"
                 }
               },
-              "queryRef": "fct_award_line.supplier_key",
-              "nativeQueryRef": "Supplier key",
-              "displayName": "Supplier key"
-            },
+              "queryRef": "fct_award_line.Single-Bid Rate",
+              "nativeQueryRef": "Single-Bid Rate",
+              "displayName": "Single-Bid Rate"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "fct_award_line"
                     }
                   },
-                  "Property": "buyer_key"
+                  "Property": "Bids Coverage %"
                 }
               },
-              "queryRef": "fct_award_line.buyer_key",
-              "nativeQueryRef": "Buyer key",
-              "displayName": "Buyer key"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "award_date"
-                }
-              },
-              "queryRef": "fct_award_line.award_date",
-              "nativeQueryRef": "Award date",
-              "displayName": "Award date"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "cpv_division"
-                }
-              },
-              "queryRef": "fct_award_line.cpv_division",
-              "nativeQueryRef": "CPV",
-              "displayName": "CPV"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "amount_eur"
-                }
-              },
-              "queryRef": "fct_award_line.amount_eur",
-              "nativeQueryRef": "Awarded EUR",
-              "displayName": "Awarded EUR"
+              "queryRef": "fct_award_line.Bids Coverage %",
+              "nativeQueryRef": "Bids Coverage %",
+              "displayName": "Bids Coverage %"
             },
             {
               "field": {
@@ -117,38 +99,29 @@
                 }
               },
               "queryRef": "fct_award_line.Award Lines",
-              "nativeQueryRef": "Award Lines"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "Value Coverage %"
-                }
-              },
-              "queryRef": "fct_award_line.Value Coverage %",
-              "nativeQueryRef": "Value Coverage %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "Supplier Coverage %"
-                }
-              },
-              "queryRef": "fct_award_line.Supplier Coverage %",
-              "nativeQueryRef": "Supplier Coverage %"
+              "nativeQueryRef": "Award Lines",
+              "displayName": "Award Lines"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_date"
+                  }
+                },
+                "Property": "year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -165,7 +138,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Primary award rows | right-click supplier key to drill through'"
+                  "Value": "'Single-bid rate over time'"
                 }
               }
             },
@@ -176,12 +149,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -227,7 +207,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -240,28 +238,41 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -270,47 +281,52 @@
       ]
     },
     "objects": {
-      "grid": [
+      "legend": [
         {
           "properties": {
-            "gridVertical": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridHorizontal": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
                 }
               }
             },
-            "textSize": {
+            "position": {
               "expr": {
                 "Literal": {
-                  "Value": "9"
+                  "Value": "'Top'"
                 }
               }
-            }
-          }
-        }
-      ],
-      "totals": [
-        {
-          "properties": {
-            "totals": {
+            },
+            "showTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
             }
           }
         }
       ],
-      "columnHeaders": [
+      "categoryAxis": [
         {
           "properties": {
             "fontSize": {
@@ -320,10 +336,66 @@
                 }
               }
             },
-            "wordWrap": {
+            "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

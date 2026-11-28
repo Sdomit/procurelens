@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "c46e2a27736f86c1ce77",
+  "name": "1d2ebeb794104590ab8c",
   "position": {
-    "x": 648,
-    "y": 236,
-    "width": 608,
-    "height": 212,
-    "z": 9000,
-    "tabOrder": 9000
+    "x": 668,
+    "y": 24,
+    "width": 288,
+    "height": 64,
+    "z": 1,
+    "tabOrder": 1
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "slicer",
     "query": {
       "queryState": {
         "Values": {
@@ -20,72 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_cpv_division"
+                      "Entity": "mart_dq_scorecard"
                     }
                   },
-                  "Property": "cpv_division"
+                  "Property": "source_system"
                 }
               },
-              "queryRef": "dim_cpv_division.cpv_division",
-              "nativeQueryRef": "CPV",
-              "displayName": "CPV"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "country"
-                }
-              },
-              "queryRef": "fct_award_line.country",
-              "nativeQueryRef": "Country",
-              "displayName": "Country"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "Single-Bid Rate"
-                }
-              },
-              "queryRef": "fct_award_line.Single-Bid Rate",
-              "nativeQueryRef": "Single-Bid Rate"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "Bids Coverage %"
-                }
-              },
-              "queryRef": "fct_award_line.Bids Coverage %",
-              "nativeQueryRef": "Bids Coverage %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_award_line"
-                    }
-                  },
-                  "Property": "Award Lines"
-                }
-              },
-              "queryRef": "fct_award_line.Award Lines",
-              "nativeQueryRef": "Award Lines"
+              "queryRef": "mart_dq_scorecard.source_system",
+              "nativeQueryRef": "Source system",
+              "displayName": "Source system"
             }
           ]
         }
@@ -98,14 +41,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Visible coverage and award denominators'"
+                  "Value": "''"
                 }
               }
             },
@@ -116,12 +59,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -167,7 +117,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -180,28 +148,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "6"
                 }
               }
             }
@@ -210,20 +178,33 @@
       ]
     },
     "objects": {
-      "grid": [
+      "data": [
         {
           "properties": {
-            "gridVertical": {
+            "mode": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'Dropdown'"
                 }
               }
-            },
-            "gridHorizontal": {
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Source system'"
                 }
               }
             },
@@ -233,37 +214,53 @@
                   "Value": "9"
                 }
               }
-            }
-          }
-        }
-      ],
-      "totals": [
-        {
-          "properties": {
-            "totals": {
+            },
+            "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "columnHeaders": [
-        {
-          "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9"
+                  "Value": "'Segoe UI'"
                 }
               }
             },
-            "wordWrap": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "properties": {
+            "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "10"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2933'"
+                    }
+                  }
                 }
               }
             }

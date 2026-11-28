@@ -105,3 +105,23 @@ table mart_buyer_dependency
 				    Typed
 
 	annotation PBI_ResultType = Table
+
+	measure 'Buyer Top Supplier Share' =
+			IF(HASONEVALUE(mart_buyer_dependency[year]), MAX(mart_buyer_dependency[top_supplier_share]))
+		formatString: 0.0%
+		lineageTag: 7265c0d8-4f59-43a1-be33-3371721dda9b
+
+	measure 'Buyer Award Lines' =
+			SUM(mart_buyer_dependency[award_count])
+		formatString: #,0
+		lineageTag: ae2d7161-acad-469c-8403-f3b2eff55105
+
+	measure 'Buyer Value Coverage %' =
+			100 * DIVIDE(SUM(mart_buyer_dependency[valued_award_count]), SUM(mart_buyer_dependency[award_count]))
+		formatString: 0.0"%"
+		lineageTag: b170b36c-ed5e-452d-a99b-71d928aa9242
+
+	measure 'Buyer Supplier Coverage %' =
+			100 * DIVIDE(SUM(mart_buyer_dependency[supplier_known_count]), SUM(mart_buyer_dependency[award_count]))
+		formatString: 0.0"%"
+		lineageTag: c92c3eea-662b-4e56-bf90-202f9c9e0b68

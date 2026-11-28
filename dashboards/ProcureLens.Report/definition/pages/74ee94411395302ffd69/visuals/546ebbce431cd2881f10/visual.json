@@ -3,11 +3,11 @@
   "name": "546ebbce431cd2881f10",
   "position": {
     "x": 24,
-    "y": 656,
+    "y": 648,
     "width": 1232,
-    "height": 52,
-    "z": 16000,
-    "tabOrder": 16000
+    "height": 48,
+    "z": 100,
+    "tabOrder": 100
   },
   "visual": {
     "visualType": "textbox",
@@ -94,11 +94,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Left selectors filter country HHI only; right selectors filter fact KPIs, trend and primary rows. Regional detail is independent. CPV selection is a what-if scope.",
+                    "value": "HHI year filters the concentration chart and table only; country filters fact KPIs and the value trend. HHI is never summed across CPVs, years or regions.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",
-                      "color": "#42566B"
+                      "color": "#667381"
                     }
                   }
                 ],
@@ -107,11 +107,35 @@
               {
                 "textRuns": [
                   {
-                    "value": "HHI: <1500 unconcentrated; 1500–2500 moderate; >2500 high. Never sum HHI across CPVs, years or regions. Concentration is not evidence of wrongdoing.",
+                    "value": "HHI: <1500 unconcentrated",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",
-                      "color": "#42566B"
+                      "color": "#2E9E83"
+                    }
+                  },
+                  {
+                    "value": "; 1500–2500 moderate",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "12px",
+                      "color": "#F2A541"
+                    }
+                  },
+                  {
+                    "value": "; >2500 high.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "12px",
+                      "color": "#C8553D"
+                    }
+                  },
+                  {
+                    "value": " Concentration is not evidence of wrongdoing.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "12px",
+                      "color": "#667381"
                     }
                   }
                 ],
@@ -120,11 +144,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "EUR KPIs exclude frameworks and unknown values; awarded amounts are not payments. DECP co-contractor amounts are not allocated across suppliers.",
+                    "value": "EUR excludes frameworks and unknown values; awarded amounts are not payments. DECP co-contractor amounts are not allocated across suppliers.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",
-                      "color": "#42566B"
+                      "color": "#667381"
                     }
                   }
                 ],

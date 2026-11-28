@@ -128,3 +128,23 @@ table mart_market_concentration_country
 				    Typed
 
 	annotation PBI_ResultType = Table
+
+	measure 'Average HHI' =
+			IF(HASONEVALUE(mart_market_concentration_country[year]), AVERAGE(mart_market_concentration_country[hhi]))
+		formatString: #,0
+		lineageTag: 154f3fc5-9d94-433e-832f-b401437a5968
+
+	measure 'HHI Award Lines' =
+			SUM(mart_market_concentration_country[award_count])
+		formatString: #,0
+		lineageTag: f6db341a-fd44-4016-85a0-1885fb6d9a41
+
+	measure 'HHI Value Coverage %' =
+			100 * DIVIDE(SUM(mart_market_concentration_country[valued_award_count]), SUM(mart_market_concentration_country[award_count]))
+		formatString: 0.0"%"
+		lineageTag: c4c01667-c993-4389-a169-01987774773d
+
+	measure 'HHI Supplier Coverage %' =
+			100 * DIVIDE(SUM(mart_market_concentration_country[supplier_known_count]), SUM(mart_market_concentration_country[award_count]))
+		formatString: 0.0"%"
+		lineageTag: b37b513e-21c4-4434-8776-9aebab33052f

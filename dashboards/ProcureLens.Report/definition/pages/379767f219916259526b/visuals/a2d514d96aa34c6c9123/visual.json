@@ -1,157 +1,123 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "616e3b51b137b407e603",
+  "name": "a2d514d96aa34c6c9123",
   "position": {
     "x": 24,
-    "y": 488,
-    "width": 736,
-    "height": 156,
-    "z": 14000,
-    "tabOrder": 14000
+    "y": 200,
+    "width": 750,
+    "height": 300,
+    "z": 7,
+    "tabOrder": 7
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "mart_market_concentration"
+                      "Entity": "mart_buyer_dependency"
                     }
                   },
-                  "Property": "country"
+                  "Property": "buyer_key"
                 }
               },
-              "queryRef": "mart_market_concentration.country",
-              "nativeQueryRef": "Country",
-              "displayName": "Country"
+              "queryRef": "mart_buyer_dependency.buyer_key",
+              "nativeQueryRef": "Buyer key",
+              "displayName": "Buyer key"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_buyer_dependency"
+                    }
+                  },
+                  "Property": "Buyer Top Supplier Share"
+                }
+              },
+              "queryRef": "mart_buyer_dependency.Buyer Top Supplier Share",
+              "nativeQueryRef": "Top-supplier share",
+              "displayName": "Top-supplier share"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_buyer_dependency"
+                    }
+                  },
+                  "Property": "Buyer Award Lines"
+                }
+              },
+              "queryRef": "mart_buyer_dependency.Buyer Award Lines",
+              "nativeQueryRef": "Buyer Award Lines",
+              "displayName": "Buyer Award Lines"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "mart_market_concentration"
+                      "Entity": "mart_buyer_dependency"
                     }
                   },
-                  "Property": "region"
+                  "Property": "Buyer Value Coverage %"
                 }
               },
-              "queryRef": "mart_market_concentration.region",
-              "nativeQueryRef": "Region",
-              "displayName": "Region"
+              "queryRef": "mart_buyer_dependency.Buyer Value Coverage %",
+              "nativeQueryRef": "Buyer Value Coverage %",
+              "displayName": "Buyer Value Coverage %"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "mart_market_concentration"
+                      "Entity": "mart_buyer_dependency"
                     }
                   },
-                  "Property": "cpv_division"
+                  "Property": "Buyer Supplier Coverage %"
                 }
               },
-              "queryRef": "mart_market_concentration.cpv_division",
-              "nativeQueryRef": "CPV",
-              "displayName": "CPV"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "year"
-                }
-              },
-              "queryRef": "mart_market_concentration.year",
-              "nativeQueryRef": "Year",
-              "displayName": "Year"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "hhi"
-                }
-              },
-              "queryRef": "mart_market_concentration.hhi",
-              "nativeQueryRef": "HHI",
-              "displayName": "HHI"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "concentration_band"
-                }
-              },
-              "queryRef": "mart_market_concentration.concentration_band",
-              "nativeQueryRef": "Band",
-              "displayName": "Band"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "award_count"
-                }
-              },
-              "queryRef": "mart_market_concentration.award_count",
-              "nativeQueryRef": "Award count",
-              "displayName": "Award count"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "value_coverage_pct"
-                }
-              },
-              "queryRef": "mart_market_concentration.value_coverage_pct",
-              "nativeQueryRef": "Value coverage %",
-              "displayName": "Value coverage %"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_market_concentration"
-                    }
-                  },
-                  "Property": "supplier_coverage_pct"
-                }
-              },
-              "queryRef": "mart_market_concentration.supplier_coverage_pct",
-              "nativeQueryRef": "Supplier coverage %",
-              "displayName": "Supplier coverage %"
+              "queryRef": "mart_buyer_dependency.Buyer Supplier Coverage %",
+              "nativeQueryRef": "Buyer Supplier Coverage %",
+              "displayName": "Buyer Supplier Coverage %"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_buyer_dependency"
+                  }
+                },
+                "Property": "Buyer Top Supplier Share"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -168,7 +134,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Regional detail | independent mart | retain the full grain'"
+                  "Value": "'Buyers by top-supplier share | at least 10 awards'"
                 }
               }
             },
@@ -179,12 +145,19 @@
                 }
               }
             },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#15314B'"
+                      "Value": "'#1F2933'"
                     }
                   }
                 }
@@ -230,7 +203,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1E5EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8"
                 }
               }
             }
@@ -243,28 +234,41 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8"
+                  "Value": "12"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -273,37 +277,10 @@
       ]
     },
     "objects": {
-      "grid": [
+      "legend": [
         {
           "properties": {
-            "gridVertical": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridHorizontal": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "textSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "totals": [
-        {
-          "properties": {
-            "totals": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -313,7 +290,7 @@
           }
         }
       ],
-      "columnHeaders": [
+      "categoryAxis": [
         {
           "properties": {
             "fontSize": {
@@ -323,10 +300,83 @@
                 }
               }
             },
-            "wordWrap": {
+            "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#667381'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F5FBF'"
+                    }
+                  }
                 }
               }
             }
@@ -338,12 +388,12 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "Filter971fcaefef0b26bba1cb585d",
+        "name": "Filter3e7a919a38630bbd523806a3",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "mart_market_concentration"
+                "Entity": "mart_buyer_dependency"
               }
             },
             "Property": "award_count"
@@ -356,7 +406,7 @@
           "From": [
             {
               "Name": "s",
-              "Entity": "mart_market_concentration",
+              "Entity": "mart_buyer_dependency",
               "Type": 0
             }
           ],
@@ -377,7 +427,7 @@
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "50L"
+                      "Value": "10L"
                     }
                   }
                 }

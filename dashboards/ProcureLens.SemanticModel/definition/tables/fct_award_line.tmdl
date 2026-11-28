@@ -284,3 +284,9 @@ table fct_award_line
 				    Typed
 
 	annotation PBI_ResultType = Table
+
+	measure 'New Supplier Share Latest Year' =
+			VAR LatestYear = MAXX(ALL(fct_award_line), YEAR(fct_award_line[award_date]))
+			RETURN CALCULATE([New Supplier Share], KEEPFILTERS(dim_date[year] = LatestYear))
+		formatString: 0.0%
+		lineageTag: f4f5940f-cd86-4ff5-b19a-e6f75caafaa2

@@ -21,6 +21,16 @@ TABLES = {
     "mart_market_concentration", "mart_market_concentration_country",
     "mart_competition", "mart_buyer_dependency", "mart_new_entrants", "mart_dq_scorecard",
 }
+POLISH_MEASURES = {
+    "fct_award_line": {"New Supplier Share Latest Year"},
+    "mart_market_concentration_country": {
+        "Average HHI", "HHI Award Lines", "HHI Value Coverage %", "HHI Supplier Coverage %",
+    },
+    "mart_buyer_dependency": {
+        "Buyer Top Supplier Share", "Buyer Award Lines", "Buyer Value Coverage %", "Buyer Supplier Coverage %",
+    },
+    "mart_dq_scorecard": {"Pass Checks", "Warn Checks", "Fail Checks", "Total Checks"},
+}
 TYPES = {
     "VARCHAR": ("string", "type text"), "INTEGER": ("int64", "Int64.Type"),
     "BIGINT": ("int64", "Int64.Type"), "DOUBLE": ("double", "type number"),
@@ -131,8 +141,13 @@ def main() -> None:
         found_measures = set(unquote(n) for n in re.findall(rf"^\tmeasure\s+({IDENTIFIER})\s*=", text, re.M))
         tables[name] = {"columns": set(columns), "measures": found_measures}
     connection.close()
-    assert len(tables["fct_award_line"]["measures"]) == 11
-    assert not any(t["measures"] for name, t in tables.items() if name != "fct_award_line")
+    assert len(tables["fct_award_line"]["measures"]) == 11 + len(POLISH_MEASURES["fct_award_line"])
+    for name, table in tables.items():
+        expected = POLISH_MEASURES.get(name, set())
+        if name == "fct_award_line":
+            assert expected <= table["measures"], f"Missing polish measures: {name}"
+        else:
+            assert table["measures"] == expected, f"Unexpected mart measures: {name}"
     spec = (base / "POWERBI.md").read_text(encoding="utf-8")
     fact_text = (model / "tables" / "fct_award_line.tmdl").read_text(encoding="utf-8")
     for dax in re.findall(r"```dax\n(.*?)\n```", spec, re.S):
@@ -163,6 +178,8 @@ def main() -> None:
     visuals = [p for p in docs if p.name == "visual.json"]
     for file in visuals:
         refs += check_visual_refs(docs[file], tables)
+        assert not re.search(r'"Property"\s*:\s*"(?:buyer_name|supplier_name)"',
+                             json.dumps(docs[file])), f"Names exposed: {file}"
     pages = [p for p in docs if p.name == "page.json"]
     assert {docs[p]["displayName"] for p in pages} == {
         "Market Overview", "Competition", "Supplier & Buyer Relationships", "Data Quality"
@@ -171,18 +188,41 @@ def main() -> None:
         data = docs[file]
         assert (data["width"], data["height"]) == (1280, 720)
         check_visual_refs(data, tables)
-        boxes = [docs[p]["position"] for p in visuals if file.parent in p.parents]
+        page_visuals = [docs[p] for p in visuals if file.parent in p.parents]
+        assert len(page_visuals) <= 11, f"More than 11 visuals on {data['displayName']}"
+        assert sum(v["visual"]["visualType"] == "card" for v in page_visuals) == 4, (
+            f"Expected four KPI cards on {data['displayName']}"
+        )
+        assert sum(v["visual"]["visualType"] == "tableEx" for v in page_visuals) <= 1, (
+            f"More than one table on {data['displayName']}"
+        )
+        visual_ids = {v["name"] for v in page_visuals}
+        for interaction in data.get("visualInteractions", []):
+            assert {interaction["source"], interaction["target"]} <= visual_ids, (
+                f"Stale visual interaction on {data['displayName']}"
+            )
+        boxes = [v["position"] for v in page_visuals]
         for i, box in enumerate(boxes):
-            assert box["x"] >= 0 and box["y"] >= 0
-            assert box["x"] + box["width"] <= 1280 and box["y"] + box["height"] <= 720
+            assert box["width"] > 0 and box["height"] > 0
+            assert box["x"] >= 24 and box["y"] >= 24
+            assert box["x"] + box["width"] <= 1256 and box["y"] + box["height"] <= 696
             for other in boxes[i + 1:]:
                 overlap = (box["x"] < other["x"] + other["width"] and other["x"] < box["x"] + box["width"]
                            and box["y"] < other["y"] + other["height"] and other["y"] < box["y"] + box["height"])
                 assert not overlap, f"Overlapping visuals on {data['displayName']}"
     binding = docs[report / "definition.pbir"]["datasetReference"]
     assert binding == {"byPath": {"path": "../ProcureLens.SemanticModel"}}
+    report_doc = docs[report / "definition" / "report.json"]
+    custom_theme = report_doc["themeCollection"]["customTheme"]
+    assert custom_theme["type"] == "RegisteredResources"
+    package = next(p for p in report_doc["resourcePackages"] if p["name"] == "RegisteredResources")
+    item = next(i for i in package["items"] if i["name"] == custom_theme["name"])
+    assert item["type"] == "CustomTheme"
+    assert report / "StaticResources" / package["name"] / item["path"] in docs
     print(f"OK: {len(json_files)} JSON documents, {len(tables)} tables, {source_count} source columns, "
-          f"11 verbatim measures, {len(pages)} pages, {len(visuals)} visuals, {refs} model references.")
+          f"11 verbatim measures + {sum(map(len, POLISH_MEASURES.values()))} polish measures, "
+          f"{len(pages)} pages, {len(visuals)} visuals, {refs} model references; "
+          f"at most 11 visuals per page, no overlaps, 24px margins.")
 
 
 if __name__ == "__main__":
