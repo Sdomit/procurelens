@@ -6,7 +6,8 @@ answers **where a new IT / audiovisual supplier can realistically compete**.
 Runs locally (Python, DuckDB, dbt) and on Databricks (Unity Catalog, Delta, Lakeflow, Jobs)
 from the same code.
 
-> Status: planning. See [docs/PLAN.md](docs/PLAN.md).
+> Status: local warehouse and Databricks deployment done; Phase 5 presentation layer.
+> See [docs/PLAN.md](docs/PLAN.md).
 
 ## Data sources
 
@@ -19,6 +20,37 @@ from the same code.
 
 Data contracts, data quality testing, entity resolution / master data, SCD2 history, lineage,
 governance and GDPR masking, source reconciliation, dimensional modelling, Power BI.
+
+## App and BI
+
+Run the Streamlit explorer against the local gold warehouse (PowerShell, repository root):
+
+```powershell
+pip install -e .[dev,app]
+streamlit run app/streamlit_app.py
+```
+
+To use Databricks instead, configure the backend before starting Streamlit:
+
+```powershell
+pip install -e .[databricks]
+$env:PROCURELENS_BACKEND="databricks"
+$env:DATABRICKS_SERVER_HOSTNAME="dbc-ce6ea394-bda4.cloud.databricks.com"
+$env:DATABRICKS_HTTP_PATH="/sql/1.0/warehouses/95cb8d62696dc541"
+$env:PROCURELENS_CATALOG="workspace"
+streamlit run app/streamlit_app.py
+```
+
+Authentication uses OAuth by default, or `DATABRICKS_TOKEN` when set. Supplier-name masks from
+Databricks are preserved. The app reads gold marts and dimensions; France = DECP, Belgium = TED.
+
+Export gold tables for local Power BI import:
+
+```powershell
+python -m procurelens.export --db data/procurelens.duckdb --out data/export
+```
+
+See [Power BI setup, measures and KPI verification](dashboards/POWERBI.md).
 
 ## Dev
 

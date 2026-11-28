@@ -373,7 +373,21 @@ PASS 53, WARN 2, ERROR 0 (55 nodes). 30 pytest.
 - Result: `procurelens_daily` (Lakeflow bronze + dbt build) SUCCESS. Every table row count equals DuckDB; 0 quarantined rows; scorecard 16/16 equal (freshness differs only by elapsed days); dim_date +2 days; snap_supplier fresh (no history). Python UDF and column masks both work on Free Edition.
 - `00_egress_check.py` not run (ingestion stays at the edge regardless).
 
-**Phase 5, next**: Power BI + Streamlit over gold.
+### Phase 5: presentation layer (2026-11-28)
+- New mart `mart_market_concentration_country` (country x CPV x year): HHI is not additive across regions.
+  Logic moved to macro `market_concentration(grain)`; regional mart output identical (EXCEPT ALL both ways = 0).
+  Country HHI all unconcentrated except BEL CPV 92 2024 (2,116, moderate).
+- Streamlit app `app/streamlit_app.py` (Altair, 5 pages: concentration, competition, buyer dependency,
+  new entrants, DQ). Reads only gold through `procurelens.app.data.GOLD_TABLES` guard (no silver, no review
+  queue); DuckDB default, Databricks SQL warehouse via `PROCURELENS_BACKEND=databricks`. Cross-region rollups
+  recompute rates from counts (`competition_rollup`, `new_entrants_rollup`), never average rates.
+- Power BI: `dashboards/POWERBI.md` (star schema, DAX, Databricks/Parquet connection, KPI verification table
+  with DuckDB values). Parquet export: `python -m procurelens.export` -> gitignored `data/export/`.
+- Checks: dbt build PASS 90 / WARN 2 / ERROR 0; pytest 95; ruff + mypy clean; all 5 pages render (AppTest +
+  browser). Not done: .pbix (user builds), Databricks backend not exercised from the app, new mart not yet
+  deployed to Databricks (next `bundle run`).
+
+**Phase 6, next**: polish (README walkthrough, video, limitations, case study).
 runtime gaps (function existence, mask, dbt_task profile).
 
 ## 14. Next actions

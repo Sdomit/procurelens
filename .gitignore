@@ -13,6 +13,7 @@ data/bronze/
 data/quarantine/
 data/silver/
 data/gold/
+data/export/
 data/labels/
 dbt/target/
 dbt/dbt_packages/

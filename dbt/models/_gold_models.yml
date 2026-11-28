@@ -341,6 +341,43 @@ models:
                 values: [unconcentrated, moderate, high]
       - name: low_sample
         description: "True when award_count is below 10."
+  - name: mart_market_concentration_country
+    description: "Market value concentration, excluding frameworks and unknown values. Null supplier keys form one unattributed value bucket so shares sum to one; supplier_count excludes that bucket. Zero total value produces null shares and HHI. Bands use the requested DOJ/FTC 1500 and 2500 boundaries; concentration is not evidence of wrongdoing."
+    columns:
+      - name: country
+        description: "ISO3 buyer country, FRA or BEL."
+      - name: cpv_division
+        description: "Two-digit procurement classification division."
+      - name: year
+        description: "Calendar year of the source award date."
+      - name: award_count
+        description: "Number of award-supplier fact rows, not distinct contracts."
+      - name: valued_award_count
+        description: "Rows with known EUR value and no framework flag."
+      - name: total_value_eur
+        description: "Sum of eligible awarded values, not payments; null when none are known."
+      - name: supplier_count
+        description: "Distinct non-null supplier keys among value-eligible rows."
+      - name: supplier_known_count
+        description: "Award rows with a non-null supplier key."
+      - name: value_coverage_pct
+        description: "Percent of all award rows with known EUR value and no framework flag."
+      - name: supplier_coverage_pct
+        description: "Percent of all award rows with a non-null supplier key."
+      - name: hhi
+        description: "Sum of squared percentage supplier value shares, from 0 to 10000; null without a positive total."
+      - name: top1_share
+        description: "Largest supplier value share as a fraction from 0 to 1."
+      - name: top3_share
+        description: "Combined share of the three largest supplier value buckets as a fraction from 0 to 1."
+      - name: concentration_band
+        description: "Unconcentrated below 1500, moderate from 1500 through 2500, high above 2500; null when HHI is unknown."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [unconcentrated, moderate, high]
+      - name: low_sample
+        description: "True when award_count is below 10."
   - name: mart_competition
     description: "Market and source-reported procedure competition; bid statistics use known bid counts only, including zero."
     columns:
